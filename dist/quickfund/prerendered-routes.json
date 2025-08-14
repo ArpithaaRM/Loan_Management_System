@@ -1,0 +1,16 @@
+{
+  "routes": [
+    "/",
+    "/admin",
+    "/admin/approve",
+    "/admin/dashboard",
+    "/admin/profile",
+    "/admin/reports",
+    "/user",
+    "/user/apply-loan",
+    "/user/dashboard",
+    "/user/history",
+    "/user/profile",
+    "/user/repayment"
+  ]
+}
