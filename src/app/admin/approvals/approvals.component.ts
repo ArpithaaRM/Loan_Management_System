@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { LoanApprovalService } from '../../core/loan-approval.service';
+import { LoanApprovalService } from '../../services/loan-approval.service';
 import { LoanApplication } from '../../modals/loan-application';
 
 

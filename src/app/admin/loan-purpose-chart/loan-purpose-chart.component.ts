@@ -3,7 +3,7 @@ import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { NgChartsModule } from "ng2-charts";
 import { ChartConfiguration, ChartData, Plugin } from "chart.js";
 import DataLabelsPlugin from "chartjs-plugin-datalabels";
-import { AdminService } from "../../core/admin.service";
+import { AdminService } from "../../services/admin.service";
 
 @Component({
   selector: "app-loan-purpose-chart",

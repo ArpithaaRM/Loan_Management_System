@@ -1,0 +1,170 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Chethan Kumar",
+      "email": "chethan@example.com",
+      "phone": "9876543210",
+      "password": "hashedpassword1",
+      "details": {
+        "monthlyIncome": 40000,
+        "employmentStatus": "Employed",
+        "creditScore": 750,
+        "dateJoined": "2024-01-10",
+        "address": "Bangalore, Karnataka",
+        "dob": "2000-05-10",
+        "aadharNumber": "123412341234",
+        "occupation": "Software Engineer"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Arpitha M",
+      "email": "arpitha@example.com",
+      "phone": "9876543211",
+      "password": "hashedpassword2",
+      "details": {
+        "monthlyIncome": 35000,
+        "employmentStatus": "Self-Employed",
+        "creditScore": 720,
+        "dateJoined": "2024-02-12",
+        "address": "Mysore, Karnataka",
+        "dob": "1999-11-15",
+        "aadharNumber": "234523452345",
+        "occupation": "Freelancer"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Vivek Sharma",
+      "email": "vivek@example.com",
+      "phone": "9876543212",
+      "password": "hashedpassword3",
+      "details": {
+        "monthlyIncome": 50000,
+        "employmentStatus": "Employed",
+        "creditScore": 780,
+        "dateJoined": "2024-03-15",
+        "address": "Hubli, Karnataka",
+        "dob": "1998-09-20",
+        "aadharNumber": "345634563456",
+        "occupation": "Manager"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Poojitha R",
+      "email": "poojitha@example.com",
+      "phone": "9876543213",
+      "password": "hashedpassword4",
+      "details": {
+        "monthlyIncome": 42000,
+        "employmentStatus": "Unemployed",
+        "creditScore": 690,
+        "dateJoined": "2024-04-18",
+        "address": "Hassan, Karnataka",
+        "dob": "1997-07-30",
+        "aadharNumber": "456745674567",
+        "occupation": "Job Seeker"
+      }
+    }
+  ],
+  "loans": [
+    {
+      "id": 101,
+      "userId": 1,
+      "amount": 150000,
+      "purpose": "Bike Purchase",
+      "duration": 12,
+      "status": "Active"
+    },
+    {
+      "id": 102,
+      "userId": 1,
+      "amount": 50000,
+      "purpose": "Medical",
+      "duration": 6,
+      "status": "Closed"
+    },
+    {
+      "id": 103,
+      "userId": 2,
+      "amount": 100000,
+      "purpose": "Business",
+      "duration": 10,
+      "status": "Active"
+    },
+    {
+      "id": 104,
+      "userId": 2,
+      "amount": 200000,
+      "purpose": "Home Renovation",
+      "duration": 18,
+      "status": "Active"
+    },
+    {
+      "id": 105,
+      "userId": 4,
+      "amount": 80000,
+      "purpose": "Education",
+      "duration": 8,
+      "status": "Active"
+    }
+  ],
+  "repayments": [
+    {
+      "id": 1001,
+      "loanId": 101,
+      "amount": 10000,
+      "date": "2025-06-01"
+    },
+    {
+      "id": 1002,
+      "loanId": 101,
+      "amount": 12000,
+      "date": "2025-07-01"
+    },
+    {
+      "id": 1003,
+      "loanId": 102,
+      "amount": 5000,
+      "date": "2024-09-10"
+    },
+    {
+      "id": 1004,
+      "loanId": 103,
+      "amount": 8500,
+      "date": "2025-06-05"
+    },
+    {
+      "id": 1005,
+      "loanId": 103,
+      "amount": 9200,
+      "date": "2025-07-05"
+    },
+    {
+      "id": 1006,
+      "loanId": 104,
+      "amount": 11000,
+      "date": "2025-06-10"
+    },
+    {
+      "id": 1007,
+      "loanId": 104,
+      "amount": 11500,
+      "date": "2025-07-10"
+    },
+    {
+      "id": 1008,
+      "loanId": 105,
+      "amount": 7000,
+      "date": "2025-06-15"
+    },
+    {
+      "id": 1009,
+      "loanId": 105,
+      "amount": 7500,
+      "date": "2025-07-15"
+    }
+  ]
+}

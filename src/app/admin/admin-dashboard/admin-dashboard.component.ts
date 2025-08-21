@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { LoanPurposeChartComponent } from '../loan-purpose-chart/loan-purpose-chart.component';
 import { RouterModule } from '@angular/router';
-import { AdminService } from '../../core/admin.service';
+import { AdminService } from '../../services/admin.service';
 
 @Component({
   selector: 'app-admin-dashboard',
