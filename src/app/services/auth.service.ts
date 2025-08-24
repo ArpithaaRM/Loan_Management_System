@@ -1,7 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, throwError } from 'rxjs';
+import { map} from 'rxjs/operators';
 import { User } from '../modals/user';
+import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 
 
 @Injectable({
@@ -10,13 +13,56 @@ import { User } from '../modals/user';
 export class AuthService {
   private apiUrl = 'http://localhost:3000/users';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {}
+
+  registerUser(user: User): Observable<User> {
+    return this.http.post<User>(this.apiUrl, user).pipe(
+      catchError(err => {
+        console.error('Registration failed',  err);
+        return throwError(() => err);
+      })
+    );
+  }
+
+  login(email: string, password:string) : Observable<User | null> {
+    return this.http.get<User[]>(`${this.apiUrl}?email=${email}&password=${password}`).pipe(
+      map(users => {
+        if(users.length>0){
+          const user = users[0];
+          this.setCurrentUser(user);
+          return user;
+        }
+        return null;
+      }),
+      catchError(err => {
+        console.log('Login failed', err);
+        return throwError(() => err);
+      })
+    );
+  }
 
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.apiUrl);
   }
 
-  registerUser(userData: User): Observable<User> {
-    return this.http.post<User>(this.apiUrl, userData);
+  setCurrentUser(user: User) {
+    if(isPlatformBrowser(this.platformId)){
+      //localStorage.setItem('loggedInUser', JSON.stringify(user));
+      localStorage.setItem('loggedInUserId', JSON.stringify(user.id));
+    }
   }
+
+  getCurrentUser(): any {
+    if(isPlatformBrowser(this.platformId)){
+      const user = localStorage.getItem('loggedInUser');
+      return user ? JSON.parse(user) : null;
+    }
+  }
+  logout() {
+    if(isPlatformBrowser(this.platformId)){
+      localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('loggedInUserId');
+    }
+  }
+
 }

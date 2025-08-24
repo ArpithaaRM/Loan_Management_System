@@ -31,23 +31,20 @@ export class LoginComponent {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
 
-      this.authService.getUsers().subscribe((users: User[]) => {
-        const matchedUser: User | undefined = users.find(
-          user => user.email === email && user.password === password
-        );
-
-        if (matchedUser) {
-          localStorage.setItem('loggedInUserId', matchedUser.id ?? '');  
-          localStorage.setItem('loggedInUser', JSON.stringify(matchedUser));
-          
-          if(matchedUser.role === 'admin'){
-            this.router.navigate(['/admin/dashboard']);
+      this.authService.login(email, password).subscribe({
+        next: (user: User | null) => {
+          if(user){
+            if(user.role === 'admin'){
+              this.router.navigate(['/admin/dashboard']);
+            } else {
+              this.router.navigate(['/user/dashboard']);
+            }
           } else {
-            this.router.navigate(['/user/dashboard']);
+            this.errorMessage = 'Invalid email or password';
           }
-        } else {
-          this.errorMessage = 'Invalid credentials. Kindly Register!';
-          this.loginForm.reset();
+        },
+        error: () => {
+          this.errorMessage = 'Login failed. Please try again.';
         }
       });
     } else {
