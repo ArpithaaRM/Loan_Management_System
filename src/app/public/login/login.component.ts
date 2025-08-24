@@ -41,6 +41,7 @@ export class LoginComponent {
           this.router.navigate(['/user/dashboard']);
         } else {
           this.errorMessage = 'User does not exist, Kindly Register!';
+          this.loginForm.reset();
         }
       });
     } else {
