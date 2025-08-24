@@ -23,7 +23,7 @@ export class DashboardComponent implements OnInit {
   constructor(private userService: UserService) {}
 
   ngOnInit(): void {
-    const userId = typeof window !== "undefined" ? Number(localStorage.getItem("userId")) : null;
+    const userId = typeof window !== "undefined" ? Number(localStorage.getItem("loggedInUserId")) : null;
     console.log("🧠 Fetched userId from localStorage:", userId);
 
     if (userId) {

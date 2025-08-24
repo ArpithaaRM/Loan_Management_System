@@ -63,12 +63,8 @@
         <button class="btn btn-link p-0" (click)="switchToRegister.emit()">Sign up</button>
       </div>
   
-      <div class="alert alert-secondary mt-4">
-        <strong>Demo credentials:</strong><br>
-        <small>Customer: customer&#64;quickfund.com</small><br>
-        <small>Admin: admin&#64;quickfund.com</small><br>
-        <small>Password: any password</small>
-      </div>
+      <div *ngIf="errorMessage" class="text-danger mb-2 mt-2 text-center">{{ errorMessage }}</div>
+
     </form>
   </div>
   
