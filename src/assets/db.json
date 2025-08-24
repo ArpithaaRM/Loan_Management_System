@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": "1",
+      "id": "ec45",
       "name": "Chethan Y G",
       "email": "chethan@example.com",
       "phone": "9876543210",
@@ -18,7 +18,7 @@
       }
     },
     {
-      "id": "2",
+      "id": "r66t",
       "name": "Arpitha M",
       "email": "arpitha@example.com",
       "phone": "9876543211",
@@ -35,7 +35,7 @@
       }
     },
     {
-      "id": "3",
+      "id": "a8n6",
       "name": "Vivek Sharma",
       "email": "vivek@example.com",
       "phone": "9876543212",
@@ -52,7 +52,7 @@
       }
     },
     {
-      "id": "4",
+      "id": "d55h",
       "name": "Poojitha R",
       "email": "poojitha@example.com",
       "phone": "9876543213",
@@ -66,6 +66,23 @@
         "dob": "1997-07-30",
         "aadharNumber": "456745674567",
         "occupation": "Job Seeker"
+      }
+    },
+    {
+      "id": "fbcb",
+      "name": "Arpit Tripathi",
+      "email": "arpit@example.com",
+      "phone": "9452273266",
+      "password": "Hello123!",
+      "details": {
+        "monthlyIncome": 0,
+        "employmentStatus": "",
+        "creditScore": 0,
+        "dateJoined": "",
+        "address": "",
+        "dob": "",
+        "aadharNumber": "",
+        "occupation": ""
       }
     }
   ],

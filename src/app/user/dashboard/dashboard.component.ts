@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { HttpClientModule } from "@angular/common/http";
 import { UserService } from "../../services/user.service";
+import { User } from "../../modals/user";
 
 @Component({
   selector: "app-dashboard",
@@ -23,7 +24,7 @@ export class DashboardComponent implements OnInit {
   constructor(private userService: UserService) {}
 
   ngOnInit(): void {
-    const userId = typeof window !== "undefined" ? Number(localStorage.getItem("loggedInUserId")) : null;
+    const userId = localStorage.getItem("loggedInUserId");
     console.log("🧠 Fetched userId from localStorage:", userId);
 
     if (userId) {
@@ -34,9 +35,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  fetchUser(userId: number): void {
+  fetchUser(userId: string): void {
     this.userService.getUser(userId).subscribe({
-      next: (data) => {
+      next: (data: User) => {
         this.user = data;
         console.log("👤 User data:", this.user);
       },
@@ -44,7 +45,7 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  fetchLoans(userId: number): void {
+  fetchLoans(userId: string): void {
     this.userService.getLoans(userId).subscribe({
       next: (loans) => {
         this.loans = loans;

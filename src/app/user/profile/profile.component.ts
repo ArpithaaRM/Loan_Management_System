@@ -42,7 +42,7 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const userId = Number(localStorage.getItem('userId'));
+    const userId = localStorage.getItem('loggedInUserId');
     if (userId) {
       this.userService.getUser(userId).subscribe({
         next: (res) => {

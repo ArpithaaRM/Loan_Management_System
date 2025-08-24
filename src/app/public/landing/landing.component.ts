@@ -89,15 +89,5 @@ export class LandingComponent {
   switchToLogin() {
     this.showLogin = true;
     this.showRegister = false;
-  }
-
-  onLogin(email: string, password: string) {
-    console.log('Login', email, password);
-    // Handle login logic
-  }
-
-  onRegister(userData: any) {
-    console.log('Register', userData);
-    // Handle register logic
-  }
+  }  
 }

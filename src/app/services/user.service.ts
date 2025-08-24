@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { map, Observable } from "rxjs";
+import { User } from "../modals/user";
 
 @Injectable({
   providedIn: "root",
@@ -11,7 +12,7 @@ export class UserService {
   constructor(private http: HttpClient) {}
 
   updatePassword(
-    userId: number,
+    userId: string,
     payload: { currentPassword: string; newPassword: string }
   ): Observable<any> {
     return this.http.put<any>(
@@ -20,11 +21,11 @@ export class UserService {
     );
   }
 
-  getUser(userId: number): Observable<any> {
-    return this.http.get(`${this.apiUrl}/users/${userId}`);
+  getUser(userId: string): Observable<any> {
+    return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
   }
 
-  getLoans(userId: number): Observable<any[]> {
+  getLoans(userId: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/loans?userId=${userId}`);
   }
 

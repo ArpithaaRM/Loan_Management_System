@@ -2,7 +2,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { LoginService } from '../../services/login.service';
+import { AuthService } from '../../services/auth.service';
+import { User } from '../../modals/user';
 
 @Component({
   selector: 'app-login',
@@ -19,7 +20,7 @@ export class LoginComponent {
   showPassword: boolean = false;
   errorMessage: string = '';
 
-  constructor(private fb: FormBuilder, private router: Router, private loginService: LoginService) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -30,13 +31,13 @@ export class LoginComponent {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
 
-      this.loginService.getUsers().subscribe(users => {
-        const matchedUser = users.find(
+      this.authService.getUsers().subscribe((users: User[]) => {
+        const matchedUser: User | undefined = users.find(
           user => user.email === email && user.password === password
         );
 
         if (matchedUser) {
-          localStorage.setItem('loggedInUserId', matchedUser.id);         
+          localStorage.setItem('loggedInUserId', matchedUser.id ?? '');         
           this.router.navigate(['/user/dashboard']);
         } else {
           this.errorMessage = 'User does not exist, Kindly Register!';

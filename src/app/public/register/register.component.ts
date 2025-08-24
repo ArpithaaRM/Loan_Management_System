@@ -2,6 +2,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { User } from '../../modals/user';
 
 @Component({
   selector: 'app-register',
@@ -17,8 +19,9 @@ export class RegisterComponent {
   registerForm: FormGroup;
   showPassword = false;
   showConfirmPassword = false;
+  errorMessage: string = '';
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.registerForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -29,15 +32,43 @@ export class RegisterComponent {
   }
 
   onSubmit(): void {
-    const { password, confirmPassword } = this.registerForm.value;
     if (this.registerForm.valid) {
+      const { name, email, phone, password, confirmPassword } = this.registerForm.value;
       if (password !== confirmPassword) {
-        alert('Passwords do not match');
+        this.errorMessage = 'Passwords do not match';
         return;
       }
-      this.router.navigate(['/user/dashboard']);
+      const newUser: User = {
+        name,
+        email,
+        phone,
+        password,
+        details: {
+          monthlyIncome: 0,
+          employmentStatus: "",
+          creditScore: 0,
+          dateJoined: "",
+          address: "",
+          dob: "",
+          aadharNumber: "",
+          occupation: ""
+        }
+      };
+
+      this.authService.registerUser(newUser).subscribe({
+        next: () => {
+          alert('Registration successful! Please login.');
+          this.switchToLogin.emit();
+        },
+        error: () => {
+          this.errorMessage = 'Registration failed. Please try again.';
+        }
+      });
+    } else {
+      this.registerForm.markAllAsTouched();
     }
   }
+
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
