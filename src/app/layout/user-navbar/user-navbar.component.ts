@@ -1,4 +1,5 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterModule } from "@angular/router";
 import { Router } from "@angular/router";
 declare var bootstrap: any;
@@ -11,8 +12,16 @@ declare var bootstrap: any;
   styleUrl: "./user-navbar.component.css",
 })
 export class UserNavbarComponent {
-  username = "John Doe";
-  constructor(private router: Router) {}
+
+  username: string | null = null;
+   constructor(@Inject(PLATFORM_ID) private platformId: Object, private router: Router) {}
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) { 
+      const userString = localStorage.getItem("loggedInUser");
+      this.username = userString ? JSON.parse(userString).name : null;
+    }
+  }
 
   goToProfile() {
     this.router.navigate(["/user/profile"]);

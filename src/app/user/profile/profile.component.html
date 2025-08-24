@@ -45,11 +45,19 @@
         </li>
       </ul>
 
-      <!-- Profile Info Tab -->
+      <!-- Profile Tab -->
       <div
         *ngIf="activeTab === 'profile'"
         class="card shadow-sm rounded p-4 mb-4"
       >
+        <div class="d-flex align-items-center">
+          <i class="bi bi-person-circle fs-5 me-2"></i>
+          <h6 class="mb-0 fw-semibold">Personal Information</h6>
+        </div>
+        <p class="text-muted small mb-4">
+          Update your personal details and contact information
+        </p>
+
         <div class="d-flex align-items-center mb-4">
           <div
             class="rounded-circle text-white d-flex justify-content-center align-items-center"
@@ -71,36 +79,49 @@
           <div class="ms-auto">
             <button
               *ngIf="!editMode"
-              class="btn btn-outline-secondary btn-sm"
+              class="btn btn-outline-dark btn-sm"
               (click)="enableEdit()"
             >
               <i class="bi bi-pencil"></i> Edit
             </button>
             <button
               *ngIf="editMode"
-              class="btn btn-success btn-sm"
-              (click)="saveProfile()"
+              class="btn btn-outline-dark btn-sm"
+              (click)="cancelEdit()"
             >
-              <i class="bi bi-check"></i> Save
+              <i class="bi bi-x-circle"></i> Cancel
             </button>
           </div>
         </div>
 
-        <!-- Use formControlName instead of [formControl] -->
-        <div [formGroup]="profileForm" class="row">
+        <!-- Profile Form -->
+        <div
+          [formGroup]="profileForm"
+          class="row"
+          [ngClass]="{ 'text-dark': editMode, 'text-muted': !editMode }"
+        >
           <div class="col-md-6 mb-3">
             <label class="form-label">Full Name</label>
-            <input class="form-control p-1" formControlName="name" />
+            <input
+              class="form-control p-1"
+              formControlName="name"
+              [readonly]="!editMode"
+            />
           </div>
           <div class="col-md-6 mb-3">
             <label class="form-label">Email Address</label>
-            <input class="form-control p-1" formControlName="email" />
+            <input
+              class="form-control p-1"
+              formControlName="email"
+              [readonly]="!editMode"
+            />
           </div>
           <div class="col-md-6 mb-3">
             <label class="form-label">Phone Number</label>
             <input
               class="form-control p-1"
               formControlName="phone"
+              [readonly]="!editMode"
             />
           </div>
           <div class="col-md-6 mb-3">
@@ -108,18 +129,71 @@
             <input
               class="form-control p-1"
               formControlName="dateJoined"
+              [readonly]="!editMode"
             />
           </div>
           <div class="col-12 mb-3">
             <label class="form-label">Address</label>
-            <input class="form-control p-1 pb-5" formControlName="address" />
+            <input
+              class="form-control p-1 pb-5"
+              formControlName="address"
+              [readonly]="!editMode"
+            />
+          </div>
+        </div>
+
+        <!-- Save Changes button (only in edit mode) -->
+        <div *ngIf="editMode" class="text-start">
+          <button class="btn btn-sm gradient" (click)="saveProfile()">
+            <i class="bi bi-check-circle"></i> Save Changes
+          </button>
+        </div>
+      </div>
+
+      <!-- Financial Info (only in Profile Tab) -->
+      <div
+        *ngIf="activeTab === 'profile'"
+        class="card shadow-sm rounded p-4 my-4"
+      >
+        <h6 class="mb-1"><i class="bi bi-calendar4 me-3"></i>Financial Information</h6>
+        <p class="text-muted small">
+          Your financial profile and loan eligibility information
+        </p>
+        <div class="row">
+          <div class="col-md-4">
+            <strong>Credit Score</strong>
+            <div class="text-success fw-bold">
+              <h6 class="fw-bold">
+                {{ user?.details?.creditScore }}
+                <span class="badge bg-success ms-1">Good</span>
+              </h6>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <strong>Monthly Income</strong>
+            <div class="text-primary fw-bold">
+              <h6 class="fw-bold">₹{{ user?.details?.monthlyIncome | number }}</h6>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <strong>Employment Status</strong>
+            <div>
+              <h6 class="fw-bold">{{ user?.details?.employmentStatus }}</h6>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Security Tab -->
       <div *ngIf="activeTab === 'security'" class="card shadow-sm rounded p-4">
-        <h5 class="mb-3">Update Password</h5>
+        <div class="d-flex align-items-center">
+          <i class="bi bi-shield fs-5 me-2"></i>
+          <h6 class="mb-0 fw-semibold">Change Password</h6>
+        </div>
+        <p class="text-muted small mb-4">
+          Update your password to keep your account secure
+        </p>
+
         <form [formGroup]="passwordForm" (ngSubmit)="updatePassword()">
           <div class="mb-3">
             <label class="form-label">Current Password</label>
@@ -182,7 +256,7 @@
           </div>
 
           <button
-            class="btn gradient-btn"
+            class="btn gradient btn-sm"
             type="submit"
             [disabled]="passwordForm.invalid"
           >

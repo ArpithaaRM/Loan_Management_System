@@ -11,7 +11,6 @@ declare var bootstrap: any;
   styleUrl: './admin-navbar.component.css'
 })
 export class AdminNavbarComponent {
-  username = "John Doe";
     constructor(private router: Router) {}
   
     goToProfile() {

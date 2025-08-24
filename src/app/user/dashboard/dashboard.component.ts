@@ -1,9 +1,10 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Inject, PLATFORM_ID } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { HttpClientModule } from "@angular/common/http";
 import { UserService } from "../../services/user.service";
 import { User } from "../../modals/user";
+import { isPlatformBrowser } from "@angular/common";
 
 @Component({
   selector: "app-dashboard",
@@ -21,17 +22,23 @@ export class DashboardComponent implements OnInit {
   totalRepaid = 0;
   outstandingBalance = 0;
 
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   ngOnInit(): void {
-    const userId = localStorage.getItem("loggedInUserId");
-    console.log("🧠 Fetched userId from localStorage:", userId);
+    if (isPlatformBrowser(this.platformId)) {
+      // ✅ Safe check
+      const userId = localStorage.getItem("loggedInUserId");
+      console.log("🧠 Fetched userId from localStorage:", userId);
 
-    if (userId) {
-      this.fetchUser(userId);
-      this.fetchLoans(userId);
-    } else {
-      console.warn("⚠️ No userId found in localStorage.");
+      if (userId) {
+        this.fetchUser(userId);
+        this.fetchLoans(userId);
+      } else {
+        console.warn("⚠️ No userId found in localStorage.");
+      }
     }
   }
 
@@ -64,8 +71,8 @@ export class DashboardComponent implements OnInit {
           next: (repayments) => {
             console.log("📄 All repayments from server:", repayments);
 
-            this.repayments = repayments.filter((r) =>
-              loanIds.includes(Number(r.loanId)) // filter inside dashboard
+            this.repayments = repayments.filter(
+              (r) => loanIds.includes(Number(r.loanId)) // filter inside dashboard
             );
 
             console.log("✅ Matched repayments for user:", this.repayments);

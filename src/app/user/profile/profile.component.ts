@@ -1,15 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css'],
   imports: [
-    CommonModule,        // for *ngIf, *ngFor, ngClass
-    ReactiveFormsModule  // for [formGroup], formControlName
+    CommonModule,        
+    ReactiveFormsModule,
+    RouterModule
   ],
   standalone: true
 })
@@ -19,8 +22,9 @@ export class ProfileComponent implements OnInit {
   editMode: boolean = false; 
   profileForm: FormGroup;
   passwordForm: FormGroup;
+  private originalProfileData: any;
 
-  constructor(private fb: FormBuilder, private userService: UserService) {
+  constructor(private fb: FormBuilder, private userService: UserService,  @Inject(PLATFORM_ID) private platformId: Object) {
     // Profile form
     this.profileForm = this.fb.group({
       name: [{ value: '', disabled: true }, Validators.required],
@@ -41,23 +45,29 @@ export class ProfileComponent implements OnInit {
     );
   }
 
-  ngOnInit(): void {
-    const userId = localStorage.getItem('loggedInUserId');
-    if (userId) {
-      this.userService.getUser(userId).subscribe({
-        next: (res) => {
-          console.log("User fetched:", res);
-          this.user = res;
+ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {   // ✅ Safe check
+      const userId = localStorage.getItem('loggedInUserId');
 
-          this.profileForm.patchValue({
-            name: res.name,
-            email: res.email,
-            phone: res.phone,
-            dateJoined: res.details?.dateJoined,
-            address: res.details?.address
-          });
-        }
-      });
+      if (userId) {
+        this.userService.getUser(userId).subscribe({
+          next: (res) => {
+            console.log("User fetched:", res);
+            this.user = res;
+
+            this.profileForm.patchValue({
+              name: res.name,
+              email: res.email,
+              phone: res.phone,
+              dateJoined: res.details?.dateJoined,
+              address: res.details?.address
+            });
+          },
+          error: (err) => console.error("❌ Error fetching user:", err)
+        });
+      } else {
+        console.warn("⚠️ No loggedInUserId found in localStorage.");
+      }
     }
   }
 
@@ -65,9 +75,13 @@ export class ProfileComponent implements OnInit {
     this.editMode = true;
     this.profileForm.get('name')?.enable();
     this.profileForm.get('email')?.enable();
-    this.profileForm.get('phone')?.enable();
-    this.profileForm.get('dateJoined')?.enable();
     this.profileForm.get('address')?.enable();
+  }
+
+   cancelEdit() {
+    this.editMode = false;
+    this.profileForm.patchValue(this.originalProfileData); // restore snapshot
+    this.profileForm.disable(); // lock again
   }
 
   saveProfile() {

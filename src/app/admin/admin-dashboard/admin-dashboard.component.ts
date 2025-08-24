@@ -21,7 +21,6 @@ export class AdminDashboardComponent implements OnInit {
   totalLoans = 0;
   totalAmount = 0;
   totalRepayments = 0;
-  incomeEarned = 0;
 
   constructor(private adminService: AdminService) {}
 
@@ -44,8 +43,6 @@ export class AdminDashboardComponent implements OnInit {
         this.repayments = repayments;
         this.totalRepayments = repayments.reduce((sum, r) => sum + r.amount, 0);
 
-        // Example: Calculate income as 8% interest (you can change logic)
-        this.incomeEarned = this.totalRepayments * 0.08;
       },
       error: (err) => console.error('❌ Failed to fetch repayments:', err),
     });
