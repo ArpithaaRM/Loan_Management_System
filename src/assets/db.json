@@ -6,6 +6,7 @@
       "email": "chethan@example.com",
       "phone": "9876543210",
       "password": "ChethanYG",
+      "role": "user",
       "details": {
         "monthlyIncome": 40000,
         "employmentStatus": "Employed",
@@ -23,6 +24,7 @@
       "email": "arpitha@example.com",
       "phone": "9876543211",
       "password": "hashedpassword2",
+      "role": "user",
       "details": {
         "monthlyIncome": 35000,
         "employmentStatus": "Self-Employed",
@@ -40,6 +42,7 @@
       "email": "vivek@example.com",
       "phone": "9876543212",
       "password": "hashedpassword3",
+      "role": "user",
       "details": {
         "monthlyIncome": 50000,
         "employmentStatus": "Employed",
@@ -57,6 +60,7 @@
       "email": "poojitha@example.com",
       "phone": "9876543213",
       "password": "hashedpassword4",
+      "role": "user",
       "details": {
         "monthlyIncome": 42000,
         "employmentStatus": "Unemployed",
@@ -74,6 +78,25 @@
       "email": "arpit@example.com",
       "phone": "9452273266",
       "password": "Hello123!",
+      "role": "user",
+      "details": {
+        "monthlyIncome": 0,
+        "employmentStatus": "",
+        "creditScore": 0,
+        "dateJoined": "",
+        "address": "",
+        "dob": "",
+        "aadharNumber": "",
+        "occupation": ""
+      }
+    },
+    {
+      "id": "33r4",
+      "name": "Admin",
+      "email": "admin@quickfund.com",
+      "phone": "9696969696",
+      "password": "Admin123",
+      "role": "admin",
       "details": {
         "monthlyIncome": 0,
         "employmentStatus": "",
@@ -184,7 +207,7 @@
       "date": "2025-07-15"
     }
   ],
-  
+
   "features": [
     {
       "icon": "bi bi-currency-dollar",

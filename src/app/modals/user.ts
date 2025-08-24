@@ -4,6 +4,7 @@ export interface User {
   email: string;
   phone: string;
   password: string;
+  role: string;
   details: {
     monthlyIncome: number;
     employmentStatus: string;

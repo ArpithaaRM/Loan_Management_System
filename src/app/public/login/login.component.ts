@@ -37,10 +37,16 @@ export class LoginComponent {
         );
 
         if (matchedUser) {
-          localStorage.setItem('loggedInUserId', matchedUser.id ?? '');         
-          this.router.navigate(['/user/dashboard']);
+          localStorage.setItem('loggedInUserId', matchedUser.id ?? '');  
+          localStorage.setItem('loggedInUser', JSON.stringify(matchedUser));
+          
+          if(matchedUser.role === 'admin'){
+            this.router.navigate(['/admin/dashboard']);
+          } else {
+            this.router.navigate(['/user/dashboard']);
+          }
         } else {
-          this.errorMessage = 'User does not exist, Kindly Register!';
+          this.errorMessage = 'Invalid credentials. Kindly Register!';
           this.loginForm.reset();
         }
       });

@@ -55,6 +55,7 @@ export class RegisterComponent {
           email,
           phone,
           password,
+          role: "user", 
           details: {
             monthlyIncome: 0,
             employmentStatus: "",
