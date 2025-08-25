@@ -2,6 +2,7 @@ import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterModule } from "@angular/router";
 import { Router } from "@angular/router";
+import { AuthService } from '../../services/auth.service';
 declare var bootstrap: any;
 
 @Component({
@@ -14,12 +15,11 @@ declare var bootstrap: any;
 export class UserNavbarComponent {
 
   username: string | null = null;
-   constructor(@Inject(PLATFORM_ID) private platformId: Object, private router: Router) {}
+   constructor(@Inject(PLATFORM_ID) private platformId: Object, private router: Router, private authService: AuthService) {}
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) { 
-      const userString = localStorage.getItem("loggedInUser");
-      this.username = userString ? JSON.parse(userString).name : null;
+      this.username = this.authService.user.name;
     }
   }
 
@@ -28,8 +28,7 @@ export class UserNavbarComponent {
   }
 
   logout() {
-    localStorage.clear();
-    this.router.navigate(["/"]);
+    this.authService.logout();
   }
 
   closeDropdown(event: Event) {
