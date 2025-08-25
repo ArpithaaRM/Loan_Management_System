@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { RepaymentService } from '../../services/repayment.service';
+import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment.interface';
 
 @Component({
   selector: 'app-repayment',
@@ -10,55 +12,45 @@ import { CommonModule } from '@angular/common';
   templateUrl: './repayment.component.html',
   styleUrl: './repayment.component.css'
 })
-export class RepaymentComponent {
+export class RepaymentComponent implements OnInit {
+  constructor(private repaymentService: RepaymentService) {}
+
+  ngOnInit(): void {
+    // Load default user 1 summary by default (you can wire auth later)
+    this.loadUserData(1);
+  }
+
   form = {
     loanId: '',
-    amount: null,
+    amount: null as number | null,
     method: ''
   };
 
-  // Dummy data for a single user, with multiple loans and repayments
-  user = {
-    id: 1,
-    name: 'Chethan Kumar',
-    email: 'chethan@example.com',
-    phone: '9876543210',
-    password: 'hashedpassword1',
-    monthlyIncome: 40000,
-    employmentStatus: 'Employed',
-    creditScore: 750,
-    dateJoined: '2024-01-10',
-    address: 'Bangalore, Karnataka',
-    dob: '2000-05-10',
-    aadharNumber: '123412341234',
-    occupation: 'Software Engineer'
-  };
+  user: UserProfile | null = null;
+  loans: LoanRecord[] = [];
+  repayments: RepaymentRecord[] = [];
 
-  loans = [
-    { id: 101, userId: 1, amount: 150000, purpose: 'Bike Purchase', duration: 12, status: 'Active' },
-    { id: 102, userId: 1, amount: 50000, purpose: 'Medical', duration: 6, status: 'Closed' },
-    { id: 106, userId: 1, amount: 120000, purpose: 'Vacation', duration: 10, status: 'Active' },
-    { id: 107, userId: 1, amount: 90000, purpose: 'Home Appliances', duration: 8, status: 'Active' }
-  ];
+  selectedLoan: LoanRecord | null = null;
+  selectedRepayments: RepaymentRecord[] = [];
 
-  repayments = [
-    { id: 1001, loanId: 101, amount: 10000, date: '2025-06-01' },
-    { id: 1002, loanId: 101, amount: 12000, date: '2025-07-01' },
-    { id: 1003, loanId: 102, amount: 5000, date: '2024-09-10' },
-    { id: 1004, loanId: 106, amount: 8500, date: '2025-06-05' },
-    { id: 1005, loanId: 106, amount: 9200, date: '2025-07-05' },
-    { id: 1006, loanId: 107, amount: 11000, date: '2025-06-10' },
-    { id: 1007, loanId: 107, amount: 11500, date: '2025-07-10' }
-  ];
+  loadUserData(userId: number) {
+    // Get user
+    this.repaymentService.getUsers().subscribe(users => {
+      this.user = users.find(u => Number(u.id) === Number(userId)) || null;
+    });
 
-  selectedLoan: any = null;
-  selectedRepayments: any[] = [];
+    // Get joined data
+    this.repaymentService.getUserLoanSummary(userId).subscribe(({ loans, repayments }) => {
+      this.loans = loans;
+      this.repayments = repayments;
+    });
+  }
 
   onLoanChange() {
     const loanIdNum = Number(this.form.loanId);
-    this.selectedLoan = this.loans.find(l => l.id === loanIdNum);
+    this.selectedLoan = this.loans.find(l => Number(l.id) === loanIdNum) || null;
     if (this.selectedLoan) {
-      this.selectedRepayments = this.repayments.filter(r => r.loanId === loanIdNum);
+      this.selectedRepayments = this.repayments.filter(r => Number(r.loanId) === loanIdNum);
     } else {
       this.selectedRepayments = [];
     }
@@ -71,14 +63,15 @@ export class RepaymentComponent {
   }
 
   get totalPaid(): number {
+    if (!this.selectedLoan) return 0;
     if (this.selectedLoan.status.toLowerCase() === 'closed') {
       return this.selectedLoan.amount;
     }
-    
     return this.selectedRepayments.reduce((sum, r) => sum + r.amount, 0);
   }
 
   get outstanding(): number {
+    if (!this.selectedLoan) return 0;
     if (this.selectedLoan.status.toLowerCase() === 'closed') {
       return 0;
     }
