@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
   private apiUrl = 'http://localhost:3000/users';
+  user!: User;
 
   constructor(private http: HttpClient, private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {}
 
@@ -25,12 +26,13 @@ export class AuthService {
   }
 
   login(email: string, password:string) : Observable<User | null> {
-    return this.http.get<User[]>(`${this.apiUrl}?email=${email}&password=${password}`).pipe(
+    return this.http.get<any[]>(`${this.apiUrl}?email=${email}&password=${password}`).pipe(
       map(users => {
         if(users.length>0){
-          const user = users[0];
-          this.setCurrentUser(user);
-          return user;
+          this.user = users[0];
+          const userId = users[0].id;
+          this.setCurrentUserId(userId);
+          return this.user;
         }
         return null;
       }),
@@ -45,23 +47,24 @@ export class AuthService {
     return this.http.get<User[]>(this.apiUrl);
   }
 
-  setCurrentUser(user: User) {
+
+  setCurrentUserId(userId: string) {
     if(isPlatformBrowser(this.platformId)){
-      //localStorage.setItem('loggedInUser', JSON.stringify(user));
-      localStorage.setItem('loggedInUserId', JSON.stringify(user.id));
+      localStorage.setItem('loggedInUserId', userId);
     }
   }
 
-  getCurrentUser(): any {
+  getCurrentUserId(): any {
     if(isPlatformBrowser(this.platformId)){
-      const user = localStorage.getItem('loggedInUser');
-      return user ? JSON.parse(user) : null;
+      const userId = localStorage.getItem('loggedInUserId');
+      return userId ? userId : null;
     }
   }
+  
   logout() {
     if(isPlatformBrowser(this.platformId)){
-      localStorage.removeItem('loggedInUser');
       localStorage.removeItem('loggedInUserId');
+      this.router.navigate(['/']);
     }
   }
 
