@@ -93,7 +93,7 @@
               <ul class="mb-0 mt-2" style="font-size: 12px;">
                 <li>Total Amount: ₹{{ loanForm.get('amount')?.value | number:'1.0-0' }}</li>
                 <li>Duration: {{ getDurationLabel(loanForm.get('duration')?.value) }}</li>
-                <li>Interest Rate: 12% per annum (approximate)</li>
+                <li>Interest Rate: {{ getInterestRate() }}% per annum (approximate)</li>
                 <li>Total Payable: ₹{{ (calculatedEMI * (+loanForm.get('duration')?.value || 0)) | number:'1.0-0' }}</li>
               </ul>
             </div>
