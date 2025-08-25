@@ -1,5 +1,5 @@
 export interface UserProfile {
-  id: number;
+  id: string;
   name: string;
   email: string;
   phone: string;
@@ -17,8 +17,8 @@ export interface UserProfile {
 }
 
 export interface LoanRecord {
-  id: number;
-  userId: number;
+  id: number | string;
+  userId: string;
   amount: number;
   purpose: string;
   duration: number;
@@ -26,8 +26,8 @@ export interface LoanRecord {
 }
 
 export interface RepaymentRecord {
-  id: number;
-  loanId: number;
+  id: number | string;
+  loanId: number | string;
   amount: number;
   date: string;
 }

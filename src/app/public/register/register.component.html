@@ -83,7 +83,7 @@
           <button 
             type="button" 
             class="btn btn-outline-secondary" 
-            (click)="togglePassword()" 
+            (click)="toggleConfirmPassword()" 
             tabindex="-1">
             <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
           </button>
@@ -103,6 +103,8 @@
         <span class="text-muted">Already have an account?</span>
         <button type="button" class="btn btn-link p-0" (click)="switchToLogin.emit()">Sign in</button>
       </div>
+
+      <div *ngIf="errorMessage" class="text-danger mb-2 mt-2 text-center">{{ errorMessage }}</div>
     </form>
   </div>
   

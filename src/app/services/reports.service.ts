@@ -306,17 +306,17 @@ export class ReportsService {
       repayments: this.getRepayments()
     }).pipe(
       map(({ users, loans, repayments }) => {
-        const loanIdToLoan = new Map<number, any>();
-        loans.forEach(l => loanIdToLoan.set(Number(l.id), l));
+        const loanIdToLoan = new Map<string, any>();
+        loans.forEach(l => loanIdToLoan.set(String(l.id), l));
 
-        const userIdToName = new Map<number, string>();
-        users.forEach(u => userIdToName.set(Number(u.id), u.name));
+        const userIdToName = new Map<string, string>();
+        users.forEach(u => userIdToName.set(String(u.id), u.name));
 
         const rows: RepaymentTransaction[] = [];
         repayments.forEach((r: any) => {
-          const loan = loanIdToLoan.get(Number(r.loanId));
+          const loan = loanIdToLoan.get(String(r.loanId));
           if (!loan) return;
-          const userName = userIdToName.get(Number(loan.userId));
+          const userName = userIdToName.get(String(loan.userId));
           if (!userName) return;
           const displayLoanId = String(loan.id);
           rows.push({

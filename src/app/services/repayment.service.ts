@@ -22,13 +22,13 @@ export class RepaymentService {
   }
 
   // Get a user's loans and repayments merged
-  getUserLoanSummary(userId: number): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>
+  getUserLoanSummary(userId: string): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>
   {
     return forkJoin({ loans: this.getLoans(), repayments: this.getRepayments() }).pipe(
       map(({ loans, repayments }) => {
-        const userLoans = loans.filter(l => Number(l.userId) === Number(userId));
-        const loanIds = new Set(userLoans.map(l => Number(l.id)));
-        const userRepayments = repayments.filter(r => loanIds.has(Number(r.loanId)));
+        const userLoans = loans.filter(l => String(l.userId) === String(userId));
+        const loanIds = new Set(userLoans.map(l => String(l.id)));
+        const userRepayments = repayments.filter(r => loanIds.has(String(r.loanId)));
         return { loans: userLoans, repayments: userRepayments };
       })
     );

@@ -16,8 +16,45 @@ export class RepaymentComponent implements OnInit {
   constructor(private repaymentService: RepaymentService) {}
 
   ngOnInit(): void {
-    // Load default user 1 summary by default (you can wire auth later)
-    this.loadUserData(1);
+    const candidateId = this.getCurrentUserIdFromStorage();
+    if (candidateId) {
+      this.loadUserData(candidateId);
+    } else {
+      // Final fallback: first user in the list
+      this.repaymentService.getUsers().subscribe(users => {
+        const first = users[0]?.id;
+        if (first) this.loadUserData(String(first));
+      });
+    }
+  }
+
+  private getCurrentUserIdFromStorage(): string | null {
+    // Accept either 'currentUserId' or a JSON 'currentUser'
+    const rawId = localStorage.getItem('currentUserId');
+    if (rawId) return String(rawId);
+
+    const stored = localStorage.getItem('currentUser');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed?.userId) return String(parsed.userId);
+        if (parsed?.id) return String(parsed.id);
+        if (parsed?.email || parsed?.name) {
+          // Resolve by email/name
+          const email = parsed.email?.toString().toLowerCase();
+          const name = parsed.name?.toString().toLowerCase();
+          let resolved: string | null = null;
+          this.repaymentService.getUsers().subscribe(users => {
+            const byEmail = email ? users.find(u => u.email?.toLowerCase() === email) : undefined;
+            const byName = !byEmail && name ? users.find(u => u.name?.toLowerCase() === name) : undefined;
+            resolved = (byEmail?.id || byName?.id) ? String(byEmail?.id || byName?.id) : null;
+            if (resolved) this.loadUserData(resolved as string);
+          });
+          return null;
+        }
+      } catch {}
+    }
+    return null;
   }
 
   form = {
@@ -33,24 +70,26 @@ export class RepaymentComponent implements OnInit {
   selectedLoan: LoanRecord | null = null;
   selectedRepayments: RepaymentRecord[] = [];
 
-  loadUserData(userId: number) {
-    // Get user
+  loadUserData(userId: string) {
     this.repaymentService.getUsers().subscribe(users => {
-      this.user = users.find(u => Number(u.id) === Number(userId)) || null;
+      this.user = users.find(u => String(u.id) === String(userId)) || null;
     });
 
-    // Get joined data
     this.repaymentService.getUserLoanSummary(userId).subscribe(({ loans, repayments }) => {
       this.loans = loans;
       this.repayments = repayments;
+      // Reset selection when user changes
+      this.form.loanId = '';
+      this.selectedLoan = null;
+      this.selectedRepayments = [];
     });
   }
 
   onLoanChange() {
-    const loanIdNum = Number(this.form.loanId);
-    this.selectedLoan = this.loans.find(l => Number(l.id) === loanIdNum) || null;
+    const loanIdStr = String(this.form.loanId);
+    this.selectedLoan = this.loans.find(l => String(l.id) === loanIdStr) || null;
     if (this.selectedLoan) {
-      this.selectedRepayments = this.repayments.filter(r => Number(r.loanId) === loanIdNum);
+      this.selectedRepayments = this.repayments.filter(r => String(r.loanId) === loanIdStr);
     } else {
       this.selectedRepayments = [];
     }
@@ -68,7 +107,7 @@ export class RepaymentComponent implements OnInit {
       return this.selectedLoan.amount;
     }
     return this.selectedRepayments.reduce((sum, r) => sum + r.amount, 0);
-  }
+    }
 
   get outstanding(): number {
     if (!this.selectedLoan) return 0;

@@ -2,6 +2,8 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { User } from '../../modals/user';
 
 @Component({
   selector: 'app-login',
@@ -16,8 +18,9 @@ export class LoginComponent {
 
   loginForm: FormGroup;
   showPassword: boolean = false;
+  errorMessage: string = '';
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -27,11 +30,25 @@ export class LoginComponent {
   onSubmit(): void {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
-      if (email === 'customer@quickfund.com' && password !== null) {
-        this.router.navigate(['/user/dashboard']);
-      } else {
-        alert('Invalid credentials');
-      }
+
+      this.authService.login(email, password).subscribe({
+        next: (user: User | null) => {
+          if(user){
+            if(user.role === 'admin'){
+              this.router.navigate(['/admin/dashboard']);
+            } else {
+              this.router.navigate(['/user/dashboard']);
+            }
+          } else {
+            this.errorMessage = 'Invalid email or password';
+          }
+        },
+        error: () => {
+          this.errorMessage = 'Login failed. Please try again.';
+        }
+      });
+    } else {
+      this.loginForm.markAllAsTouched();
     }
   }
 

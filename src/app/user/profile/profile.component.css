@@ -2,6 +2,11 @@
 body {
   font-family: 'Inter', sans-serif;
 }
+.gradient{
+    background:var(--primary-gradient);
+    color: white;
+    
+}
 
 .gradient-btn {
   background: linear-gradient(to right, #69c0ff, #73e0a9);

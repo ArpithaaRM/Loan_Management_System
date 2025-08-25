@@ -18,9 +18,19 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   loanForm: FormGroup;
   uploadedFiles: { [key: string]: File } = {};
   isDragOver = false;
-  
+
   readonly loanPurposes = LOAN_PURPOSES;
   readonly loanDurations = LOAN_DURATIONS;
+
+  readonly interestRates: { [key: string]: number } = {
+    education: 8,
+    home: 9,
+    vehicle: 10,
+    business: 13,
+    personal: 15,
+    medical: 11,
+    other: 12
+  };
 
   constructor(
     private fb: FormBuilder,
@@ -66,12 +76,18 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     });
   }
 
+  getInterestRate(): number {
+    const purpose = this.loanForm.get('purpose')?.value;
+    return this.interestRates[purpose] || 12; // default 12% if not found
+  }
+
   get calculatedEMI(): number {
     const amount = this.loanForm.get('amount')?.value;
     const duration = this.loanForm.get('duration')?.value;
-    
+    const interestRate = this.getInterestRate();
+
     if (amount && duration) {
-      return this.loanApplicationService.calculateEMI(+amount, +duration);
+      return this.loanApplicationService.calculateEMI(+amount, +duration, interestRate);
     }
     return 0;
   }
@@ -101,7 +117,7 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   onDrop(event: DragEvent, documentType: string): void {
     event.preventDefault();
     this.isDragOver = false;
-    
+
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
       const file = files[0];
@@ -114,17 +130,17 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   private validateFile(file: File): boolean {
     const maxSize = 5 * 1024 * 1024; // 5MB
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-    
+
     if (file.size > maxSize) {
       alert('File size should not exceed 5MB');
       return false;
     }
-    
+
     if (!allowedTypes.includes(file.type)) {
       alert('Only PDF, JPG, and PNG files are allowed');
       return false;
     }
-    
+
     return true;
   }
 
@@ -134,9 +150,9 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    return this.loanForm.valid && 
-           this.uploadedFiles['aadhaarCard'] !== undefined && 
-           this.uploadedFiles['panCard'] !== undefined;
+    return this.loanForm.valid &&
+      this.uploadedFiles['aadhaarCard'] !== undefined &&
+      this.uploadedFiles['panCard'] !== undefined;
   }
 
   onSubmit(): void {
@@ -144,10 +160,10 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
       // Update loan details
       const loanData = this.loanForm.value;
       this.loanApplicationService.updateApplication(loanData);
-      
+
       // Update documents
       this.loanApplicationService.updateDocuments(this.uploadedFiles);
-      
+
       // Navigate to review
       this.onNext.emit();
     } else {
