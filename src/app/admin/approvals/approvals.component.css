@@ -1,6 +1,6 @@
 /* Keep font scale slightly compact; Bootstrap handles most styling */
-* {
-  font-size: 0.85rem;
+*{
+  font-size: 13px !important;
 }
 
 /* Cards */

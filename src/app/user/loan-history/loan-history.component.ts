@@ -2,15 +2,16 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
-import { UserService,LoanWithRepayments } from "../../services/user.service";
+import { UserService, LoanWithRepayments } from "../../services/user.service";
 import { Router } from "@angular/router";
+import { User } from "../../modals/user";
 
 @Component({
   selector: "app-loan-history",
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: "./loan-history.component.html",
-  styleUrl: "./loan-history.component.css",
+  styleUrls: ["./loan-history.component.css"],
 })
 export class LoanHistoryComponent implements OnInit {
   loans: LoanWithRepayments[] = [];
@@ -19,12 +20,23 @@ export class LoanHistoryComponent implements OnInit {
   statusFilter: string = "";
   expandedLoan: string | null = null;
   loading: boolean = false;
-  currentUserId: string = '';
+  currentUserId: string = "";
+  currentUserName: string = "";
 
-  constructor(private userService: UserService,private router:Router) {}
+  constructor(private userService: UserService, private router: Router) {}
 
   ngOnInit(): void {
     this.currentUserId = this.userService.getCurrentUserId();
+    if (this.currentUserId) {
+      this.userService.getUser(this.currentUserId).subscribe({
+        next: (user: User) => {
+          this.currentUserName = user.name;
+        },
+        error: (err) => {
+          console.error("Error fetching user:", err);
+        },
+      });
+    }
     this.loadLoans();
   }
 
@@ -35,7 +47,6 @@ export class LoanHistoryComponent implements OnInit {
         this.loans = data;
         this.filteredLoans = data;
         this.loading = false;
-        console.log('Loaded loans with repayments:', data);
       },
       error: (error) => {
         console.error("Error loading loans:", error);
@@ -53,22 +64,15 @@ export class LoanHistoryComponent implements OnInit {
 
       const matchesStatus =
         !this.statusFilter ||
-        this.getCalculatedStatus(loan) === this.statusFilter;
+        loan.status.toLowerCase() === this.statusFilter.toLowerCase();
 
       return matchesSearch && matchesStatus;
     });
   }
 
-  getCalculatedStatus(loan: LoanWithRepayments): string {
-    const totalRepaid = this.getTotalRepaid(loan);
-
-    if (totalRepaid >= loan.amount) {
-      return "completed";
-    } else if (totalRepaid > 0) {
-      return "active";
-    } else {
-      return "pending";
-    }
+  // Use actual status from db.json instead of calculated status
+  getStatus(loan: LoanWithRepayments): string {
+    return loan.status.toLowerCase();
   }
 
   getTotalRepaid(loan: LoanWithRepayments): number {
@@ -86,29 +90,25 @@ export class LoanHistoryComponent implements OnInit {
     return loan.id;
   }
 
-  // Removed user switching - users can only see their own data
-
-  // Get remaining amount
   getRemainingAmount(loan: LoanWithRepayments): number {
     return loan.amount - this.getTotalRepaid(loan);
   }
 
-  // Calculate completion percentage
   getCompletionPercentage(loan: LoanWithRepayments): number {
     const percentage = (this.getTotalRepaid(loan) / loan.amount) * 100;
-    return Math.round(Math.min(percentage, 100)); // Cap at 100%
+    return Math.round(Math.min(percentage, 100));
   }
 
-    goBack(): void {
-    this.router.navigate(['/user/dashboard']);
+  goBack(): void {
+    this.router.navigate(["/user/dashboard"]);
   }
-  // Format date
+
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return date.toLocaleDateString("en-IN", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   }
 }

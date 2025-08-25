@@ -10,6 +10,7 @@ export interface LoanWithRepayments {
   purpose: string;
   duration: number;
   status: string;
+   appliedDate?: string; 
   repaymentHistory: any[];
 }
 
@@ -18,9 +19,9 @@ export interface LoanWithRepayments {
 })
 export class UserService {
   private apiUrl = "http://localhost:3000";
-  
-  // Current user ID - this should come from authentication/session
-  private currentUserId = "ec45"; // This should be set from login/auth service
+
+  // Get userId from localStorage if available, else empty string
+  private currentUserId: string = localStorage.getItem("loggedInUserId") || "";
 
   constructor(private http: HttpClient) {}
 
@@ -29,9 +30,10 @@ export class UserService {
     return this.currentUserId;
   }
 
-  // Set current user ID (should only be called by auth service)
+  // Set current user ID (should also update localStorage)
   setCurrentUserId(userId: string): void {
     this.currentUserId = userId;
+    localStorage.setItem("loggedInUserId", userId);
   }
 
   updatePassword(
@@ -44,7 +46,7 @@ export class UserService {
     );
   }
 
-  getUser(userId: string): Observable<any> {
+  getUser(userId: string): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
   }
 
@@ -62,17 +64,13 @@ export class UserService {
 
   getRepaymentsByLoanIds(loanIds: number[]): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/repayments`).pipe(
-      map((repayments) => {
-        const filtered = repayments.filter((r) =>
-          loanIds.includes(Number(r.loanId))
-        );
-        console.log("Filtered repayments:", filtered);
-        return filtered;
-      })
+      map((repayments) =>
+        repayments.filter((r) => loanIds.includes(Number(r.loanId)))
+      )
     );
   }
 
-  // New method to get current user's loans with repayment history
+  // Get current user's loans with repayment history
   getCurrentUserLoansWithRepayments(): Observable<LoanWithRepayments[]> {
     return this.getUserLoansWithRepayments(this.currentUserId);
   }
@@ -81,21 +79,19 @@ export class UserService {
   getUserLoansWithRepayments(userId: string): Observable<LoanWithRepayments[]> {
     return forkJoin({
       loans: this.getLoans(userId),
-      allRepayments: this.getRepayments()
+      allRepayments: this.getRepayments(),
     }).pipe(
-      map(({ loans, allRepayments }) => {
-        return loans.map(loan => {
-          // Filter repayments for this specific loan
+      map(({ loans, allRepayments }) =>
+        loans.map((loan) => {
           const repaymentHistory = allRepayments.filter(
-            repayment => repayment.loanId.toString() === loan.id
+            (repayment) => repayment.loanId.toString() === loan.id
           );
-
           return {
             ...loan,
-            repaymentHistory
+            repaymentHistory,
           } as LoanWithRepayments;
-        });
-      })
+        })
+      )
     );
   }
 }
