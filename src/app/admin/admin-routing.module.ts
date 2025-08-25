@@ -5,6 +5,7 @@ import { ApprovalsComponent } from './approvals/approvals.component';
 import { ReportsComponent } from './reports/reports.component';
 import { AdminLayoutComponent } from '../layout/admin-layout/admin-layout.component';
 import { ProfileComponent } from '../user/profile/profile.component';
+import { UserDetailsComponent } from './user-details/user-details.component';
 
 const routes: Routes = [
   {
@@ -13,8 +14,10 @@ const routes: Routes = [
     children: [
       { path: 'dashboard', component: AdminDashboardComponent },
       { path: 'approve', component: ApprovalsComponent },
+      { path: 'user-details/:id', component: UserDetailsComponent },
       { path: 'reports', component: ReportsComponent },
-      { path: 'profile', component: ProfileComponent }
+      { path: 'profile', component: ProfileComponent },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   }
 ];
