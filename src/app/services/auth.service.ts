@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
   private apiUrl = 'http://localhost:3000/users';
-  user!: User;
 
   constructor(private http: HttpClient, private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {}
 
@@ -29,10 +28,10 @@ export class AuthService {
     return this.http.get<any[]>(`${this.apiUrl}?email=${email}&password=${password}`).pipe(
       map(users => {
         if(users.length>0){
-          this.user = users[0];
-          const userId = users[0].id;
-          this.setCurrentUserId(userId);
-          return this.user;
+          const user = users[0];
+          // Save to localStorage
+          this.setCurrentUser(user);
+          return user;
         }
         return null;
       }),
@@ -48,22 +47,24 @@ export class AuthService {
   }
 
 
-  setCurrentUserId(userId: string) {
+  setCurrentUser(user: User) {
     if(isPlatformBrowser(this.platformId)){
-      localStorage.setItem('loggedInUserId', userId);
+      localStorage.setItem('loggedInUser', JSON.stringify(user));
+      localStorage.setItem('loggedInUserId', user.id!);
     }
   }
 
-  getCurrentUserId(): any {
+  getCurrentUser(): any {
     if(isPlatformBrowser(this.platformId)){
-      const userId = localStorage.getItem('loggedInUserId');
-      return userId ? userId : null;
+      const user = localStorage.getItem('loggedInUser');
+      return user ? JSON.parse(user) : null;
     }
   }
   
   logout() {
     if(isPlatformBrowser(this.platformId)){
       localStorage.removeItem('loggedInUserId');
+      localStorage.removeItem('loggedInUser');
       this.router.navigate(['/']);
     }
   }
