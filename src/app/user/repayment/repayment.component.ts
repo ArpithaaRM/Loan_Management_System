@@ -29,7 +29,19 @@ export class RepaymentComponent implements OnInit {
   }
 
   private getCurrentUserIdFromStorage(): string | null {
-    // Accept either 'currentUserId' or a JSON 'currentUser'
+    // Primary: keys set by AuthService
+    const loggedInId = localStorage.getItem('loggedInUserId');
+    if (loggedInId) return String(loggedInId);
+
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+      try {
+        const parsed = JSON.parse(loggedInUser);
+        if (parsed?.id) return String(parsed.id);
+      } catch {}
+    }
+
+    // Backward compatibility: accept older keys used elsewhere
     const rawId = localStorage.getItem('currentUserId');
     if (rawId) return String(rawId);
 
@@ -40,15 +52,13 @@ export class RepaymentComponent implements OnInit {
         if (parsed?.userId) return String(parsed.userId);
         if (parsed?.id) return String(parsed.id);
         if (parsed?.email || parsed?.name) {
-          // Resolve by email/name
           const email = parsed.email?.toString().toLowerCase();
           const name = parsed.name?.toString().toLowerCase();
-          let resolved: string | null = null;
           this.repaymentService.getUsers().subscribe(users => {
             const byEmail = email ? users.find(u => u.email?.toLowerCase() === email) : undefined;
             const byName = !byEmail && name ? users.find(u => u.name?.toLowerCase() === name) : undefined;
-            resolved = (byEmail?.id || byName?.id) ? String(byEmail?.id || byName?.id) : null;
-            if (resolved) this.loadUserData(resolved as string);
+            const resolved = (byEmail?.id || byName?.id) ? String(byEmail?.id || byName?.id) : null;
+            if (resolved) this.loadUserData(resolved);
           });
           return null;
         }
