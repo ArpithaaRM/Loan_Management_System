@@ -107,25 +107,8 @@
         "aadharNumber": "",
         "occupation": ""
       }
-    },
-    {
-      "id": "0670",
-      "name": "tesla",
-      "email": "t@gmail.com",
-      "phone": "7812383293",
-      "password": "3",
-      "role": "user",
-      "details": {
-        "monthlyIncome": 0,
-        "employmentStatus": "",
-        "creditScore": 0,
-        "dateJoined": "",
-        "address": "",
-        "dob": "",
-        "aadharNumber": "",
-        "occupation": ""
-      }
     }
+    
   ],
   "loans": [
     {
