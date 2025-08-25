@@ -2,8 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
-import { LoanService } from "../../services/loan.service";
-import { LoanData, Repayment } from "../../modals/loan-data";
+import { UserService,LoanWithRepayments } from "../../services/user.service";
+import { Router } from "@angular/router";
 
 @Component({
   selector: "app-loan-history",
@@ -13,26 +13,33 @@ import { LoanData, Repayment } from "../../modals/loan-data";
   styleUrl: "./loan-history.component.css",
 })
 export class LoanHistoryComponent implements OnInit {
-  loans: LoanData[] = [];
-  filteredLoans: LoanData[] = [];
+  loans: LoanWithRepayments[] = [];
+  filteredLoans: LoanWithRepayments[] = [];
   searchTerm: string = "";
   statusFilter: string = "";
   expandedLoan: string | null = null;
+  loading: boolean = false;
+  currentUserId: string = '';
 
-  constructor(private loanService: LoanService) {}
+  constructor(private userService: UserService,private router:Router) {}
 
   ngOnInit(): void {
+    this.currentUserId = this.userService.getCurrentUserId();
     this.loadLoans();
   }
 
   loadLoans(): void {
-    this.loanService.getLoans().subscribe({
+    this.loading = true;
+    this.userService.getCurrentUserLoansWithRepayments().subscribe({
       next: (data) => {
         this.loans = data;
         this.filteredLoans = data;
+        this.loading = false;
+        console.log('Loaded loans with repayments:', data);
       },
       error: (error) => {
         console.error("Error loading loans:", error);
+        this.loading = false;
       },
     });
   }
@@ -52,7 +59,7 @@ export class LoanHistoryComponent implements OnInit {
     });
   }
 
-  getCalculatedStatus(loan: LoanData): string {
+  getCalculatedStatus(loan: LoanWithRepayments): string {
     const totalRepaid = this.getTotalRepaid(loan);
 
     if (totalRepaid >= loan.amount) {
@@ -64,7 +71,7 @@ export class LoanHistoryComponent implements OnInit {
     }
   }
 
-  getTotalRepaid(loan: LoanData): number {
+  getTotalRepaid(loan: LoanWithRepayments): number {
     return loan.repaymentHistory.reduce(
       (total, payment) => total + payment.amount,
       0
@@ -75,7 +82,33 @@ export class LoanHistoryComponent implements OnInit {
     this.expandedLoan = this.expandedLoan === loanId ? null : loanId;
   }
 
-  trackByLoanId(index: number, loan: LoanData): string {
+  trackByLoanId(index: number, loan: LoanWithRepayments): string {
     return loan.id;
+  }
+
+  // Removed user switching - users can only see their own data
+
+  // Get remaining amount
+  getRemainingAmount(loan: LoanWithRepayments): number {
+    return loan.amount - this.getTotalRepaid(loan);
+  }
+
+  // Calculate completion percentage
+  getCompletionPercentage(loan: LoanWithRepayments): number {
+    const percentage = (this.getTotalRepaid(loan) / loan.amount) * 100;
+    return Math.round(Math.min(percentage, 100)); // Cap at 100%
+  }
+
+    goBack(): void {
+    this.router.navigate(['/user/dashboard']);
+  }
+  // Format date
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
   }
 }
