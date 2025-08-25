@@ -4,8 +4,11 @@ import { LandingComponent } from './public/landing/landing.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { 
+    path: '', redirectTo: '/homepage', pathMatch: 'full' 
+  },
   {
-    path: '' , component: LandingComponent,
+    path: 'homepage' , component: LandingComponent,
   },
   {
     path: 'user',

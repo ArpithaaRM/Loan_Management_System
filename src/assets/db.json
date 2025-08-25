@@ -80,14 +80,14 @@
       "password": "Hello123!",
       "role": "user",
       "details": {
-        "monthlyIncome": 0,
-        "employmentStatus": "",
-        "creditScore": 0,
-        "dateJoined": "",
-        "address": "",
-        "dob": "",
-        "aadharNumber": "",
-        "occupation": ""
+        "monthlyIncome": 70000,
+        "employmentStatus": "Employed",
+        "creditScore": 680,
+        "dateJoined": "2024-04-18",
+        "address": "Lucknow, Uttar Pradesh",
+        "dob": "1999-02-30",
+        "aadharNumber": "456745674567",
+        "occupation": "Software Engineer"
       }
     },
     {

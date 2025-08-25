@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { LayoutModule } from './layout/layout.module';
 
 @Component({
@@ -12,4 +12,16 @@ import { LayoutModule } from './layout/layout.module';
 })
 export class AppComponent {
   title = 'Quickfund';
+  appReady = false;
+
+  constructor(private router: Router) {
+    // Wait until the very first navigation is done
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd && !this.appReady) {
+        setTimeout(() => {
+          this.appReady = true;
+        }, 200);
+      }
+    });
+  }
 }
