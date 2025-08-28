@@ -28,6 +28,15 @@
               Select a loan and enter the payment amount
             </p>
 
+            <!-- Success/Error Messages -->
+            <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+              <i class="fas fa-check-circle me-2"></i>{{ successMessage }}
+            </div>
+            
+            <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+              <i class="fas fa-exclamation-circle me-2"></i>{{ errorMessage }}
+            </div>
+
             <form (ngSubmit)="onSubmit()" #repaymentForm="ngForm">
               <!-- Loan Dropdown -->
               <div class="mb-2">
@@ -96,9 +105,14 @@
               <button
                 class="btn btn-sm w-100 gradient-btn mt-3"
                 type="submit"
-                [disabled]="!repaymentForm.valid"
+                [disabled]="!repaymentForm.valid || isSubmitting"
               >
-                Process Payment
+                <span *ngIf="isSubmitting">
+                  <i class="fas fa-spinner fa-spin me-2"></i>Processing...
+                </span>
+                <span *ngIf="!isSubmitting">
+                  <i class="fas fa-credit-card me-2"></i>Process Payment
+                </span>
               </button>
             </form>
           </div>

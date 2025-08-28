@@ -79,6 +79,11 @@ export class RepaymentComponent implements OnInit {
 
   selectedLoan: LoanRecord | null = null;
   selectedRepayments: RepaymentRecord[] = [];
+  
+  // Payment submission state
+  isSubmitting = false;
+  successMessage = '';
+  errorMessage = '';
 
   loadUserData(userId: string) {
     this.repaymentService.getUsers().subscribe(users => {
@@ -107,7 +112,51 @@ export class RepaymentComponent implements OnInit {
 
   onSubmit() {
     if (this.form.loanId && this.form.amount && this.form.method) {
-      console.log('Repayment Form Submitted:', this.form);
+      this.isSubmitting = true;
+      this.successMessage = '';
+      this.errorMessage = '';
+
+      // Prepare repayment data
+      const repaymentData = {
+        loanId: this.form.loanId,
+        amount: this.form.amount
+      };
+
+      // Submit the payment
+      this.repaymentService.createRepayment(repaymentData).subscribe({
+        next: (newRepayment) => {
+          this.isSubmitting = false;
+          this.successMessage = `Payment of $${this.form.amount} submitted successfully!`;
+          
+          // Reset form
+          this.form = {
+            loanId: '',
+            amount: null,
+            method: ''
+          };
+          
+          // Refresh data to show the new payment
+          const currentUserId = this.getCurrentUserIdFromStorage();
+          if (currentUserId) {
+            this.loadUserData(currentUserId);
+          }
+          
+          // Clear success message after 5 seconds
+          setTimeout(() => {
+            this.successMessage = '';
+          }, 5000);
+        },
+        error: (error) => {
+          this.isSubmitting = false;
+          this.errorMessage = 'Failed to submit payment. Please try again.';
+          console.error('Repayment submission error:', error);
+          
+          // Clear error message after 5 seconds
+          setTimeout(() => {
+            this.errorMessage = '';
+          }, 5000);
+        }
+      });
     }
   }
 

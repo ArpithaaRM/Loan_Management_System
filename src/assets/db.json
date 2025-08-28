@@ -108,7 +108,6 @@
         "occupation": ""
       }
     }
-    
   ],
   "loans": [
     {
@@ -206,12 +205,17 @@
       "loanId": 105,
       "amount": 7500,
       "date": "2025-07-15"
+    },
+    {
+      "id": "1756352868364",
+      "loanId": "105",
+      "amount": 10000,
+      "date": "2025-08-28"
     }
   ],
-
   "kpiMetrics": [
     {
-      "id": 1,
+      "id": "1",
       "title": "Total Repayments",
       "value": "$75,500",
       "subtitle": "16 transactions",
@@ -219,7 +223,7 @@
       "color": "green"
     },
     {
-      "id": 2,
+      "id": "2",
       "title": "Unique Customers",
       "value": "8",
       "subtitle": "active repayers",
@@ -227,7 +231,7 @@
       "color": "blue"
     },
     {
-      "id": 3,
+      "id": "3",
       "title": "Average Repayment",
       "value": "$4,719",
       "subtitle": "per transaction",
@@ -235,7 +239,7 @@
       "color": "purple"
     },
     {
-      "id": 4,
+      "id": "4",
       "title": "This Month",
       "value": "$15,500",
       "subtitle": "this month total",
@@ -245,7 +249,7 @@
   ],
   "repaymentHistory": [
     {
-      "id": 1,
+      "id": "1",
       "date": "2025-01-15",
       "customer": "John Doe",
       "loanId": "L001",
@@ -254,31 +258,98 @@
     }
   ],
   "loanPortfolio": [
-    { "id": 1, "type": "Home Loans", "amount": 2500000, "count": 45, "percentage": 35, "status": "Active" }
+    {
+      "id": "1",
+      "type": "Home Loans",
+      "amount": 2500000,
+      "count": 45,
+      "percentage": 35,
+      "status": "Active"
+    }
   ],
   "loanStatusDistribution": [
-    { "id": 1, "type": "Active", "amount": 8900000, "count": 250, "percentage": 75, "status": "Active" }
+    {
+      "id": "1",
+      "type": "Active",
+      "amount": 8900000,
+      "count": 250,
+      "percentage": 75,
+      "status": "Active"
+    }
   ],
   "disbursementTrends": [
-    { "id": 1, "month": "Jan 2024", "currentYear": 1200000, "previousYear": 980000, "growth": 22.4 }
+    {
+      "id": "1",
+      "month": "Jan 2024",
+      "currentYear": 1200000,
+      "previousYear": 980000,
+      "growth": 22.4
+    }
   ],
   "repaymentRates": [
-    { "id": 1, "month": "Jan 2024", "fullyRepaid": 45, "overdue": 8, "defaulted": 2, "total": 55, "repaymentRate": 81.8 }
+    {
+      "id": "1",
+      "month": "Jan 2024",
+      "fullyRepaid": 45,
+      "overdue": 8,
+      "defaulted": 2,
+      "total": 55,
+      "repaymentRate": 81.8
+    }
   ],
   "interestRevenue": [
-    { "id": 1, "month": "Jan 2024", "homeLoans": 45000, "personalLoans": 28000, "businessLoans": 52000, "educationLoans": 12000, "total": 137000 }
+    {
+      "id": "1",
+      "month": "Jan 2024",
+      "homeLoans": 45000,
+      "personalLoans": 28000,
+      "businessLoans": 52000,
+      "educationLoans": 12000,
+      "total": 137000
+    }
   ],
   "riskAnalysis": [
-    { "id": 1, "region": "North Region", "totalLoans": 450, "activeLoans": 380, "overdueLoans": 45, "defaultedLoans": 25, "riskScore": 15.6 }
+    {
+      "id": "1",
+      "region": "North Region",
+      "totalLoans": 450,
+      "activeLoans": 380,
+      "overdueLoans": 45,
+      "defaultedLoans": 25,
+      "riskScore": 15.6
+    }
   ],
   "customerSegments": [
-    { "id": 1, "segment": "Salaried Employees", "loanAmount": 3200000, "customerCount": 180, "averageLoanSize": 17778, "percentage": 45 }
+    {
+      "id": "1",
+      "segment": "Salaried Employees",
+      "loanAmount": 3200000,
+      "customerCount": 180,
+      "averageLoanSize": 17778,
+      "percentage": 45
+    }
   ],
   "approvalFunnel": [
-    { "id": 1, "stage": "Applications Received", "count": 1250, "percentage": 100, "conversionRate": 100 }
+    {
+      "id": "1",
+      "stage": "Applications Received",
+      "count": 1250,
+      "percentage": 100,
+      "conversionRate": 100
+    }
   ],
   "reportData": {
-    "portfolio": { "id": 1, "title": "Loan Portfolio Overview", "subtitle": "Distribution by type & status", "icon": "bi bi-pie-chart-fill", "color": "primary", "metrics": [], "chartData": [], "chartTitle": "", "insights": [] }
+    "portfolio": {
+      "id": 1,
+      "title": "Loan Portfolio Overview",
+      "subtitle": "Distribution by type & status",
+      "icon": "bi bi-pie-chart-fill",
+      "color": "primary",
+      "metrics": [],
+      "chartData": [],
+      "chartTitle": "",
+      "insights": []
+    }
   },
   "features": [
     {

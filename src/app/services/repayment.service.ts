@@ -21,6 +21,18 @@ export class RepaymentService {
     return this.http.get<RepaymentRecord[]>(`${this.baseUrl}/repayments`);
   }
 
+  // Create a new repayment
+  createRepayment(repaymentData: Omit<RepaymentRecord, 'id' | 'date'>): Observable<RepaymentRecord> {
+    // Generate a unique ID and current date for the repayment
+    const newRepayment: RepaymentRecord = {
+      ...repaymentData,
+      id: Date.now().toString(), // Simple ID generation
+      date: new Date().toISOString().split('T')[0] // Format: YYYY-MM-DD
+    };
+    
+    return this.http.post<RepaymentRecord>(`${this.baseUrl}/repayments`, newRepayment);
+  }
+
   // Get a user's loans and repayments merged
   getUserLoanSummary(userId: string): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>
   {
