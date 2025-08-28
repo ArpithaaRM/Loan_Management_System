@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RepaymentService } from '../../services/repayment.service';
 import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment.interface';
@@ -13,18 +13,17 @@ import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment
   styleUrl: './repayment.component.css'
 })
 export class RepaymentComponent implements OnInit {
-  constructor(private repaymentService: RepaymentService) {}
+  constructor(private repaymentService: RepaymentService, private router: Router) {}
 
   ngOnInit(): void {
     const candidateId = this.getCurrentUserIdFromStorage();
+
     if (candidateId) {
       this.loadUserData(candidateId);
     } else {
-      // Final fallback: first user in the list
-      this.repaymentService.getUsers().subscribe(users => {
-        const first = users[0]?.id;
-        if (first) this.loadUserData(String(first));
-      });
+      // Session expired fallback
+      alert('Session expired, please log in again');
+      this.router.navigate(['/homepage']); 
     }
   }
 

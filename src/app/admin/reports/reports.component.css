@@ -1,9 +1,9 @@
 /* Page Background */
 :host {
   display: block;
-  background-color: #f5f7fa;
   min-height: 100vh;
   padding: 20px;
+  font-size: 12px; /* Match dashboard font size */
 }
 
 /* Header alignment - Back to Dashboard and Reports & Analytics on same line */
@@ -70,6 +70,7 @@
   height: 100%;
   border: none;
   transition: box-shadow 0.2s;
+  font-size: 12px; /* Match dashboard font size */
 }
 
 .card:hover {
@@ -81,21 +82,53 @@
 }
 
 .card-title {
-  font-size: 0.875rem !important;
+  font-size: 0.75rem !important; /* Reduced from 0.875rem to match dashboard */
   font-weight: 600 !important;
   margin-bottom: 0.5rem !important;
   color: #6b7280 !important;
 }
 
 .card .fw-bold {
-  font-size: 1.25rem !important;
+  font-size: 1rem !important; /* Reduced from 1.25rem to match dashboard */
   font-weight: 700 !important;
   margin-bottom: 0.5rem !important;
 }
 
 .card .small {
-  font-size: 0.75rem !important;
+  font-size: 0.65rem !important; /* Reduced from 0.75rem to match dashboard */
   color: #9ca3af !important;
+}
+
+/* Repayment History Section - Reduced font sizes */
+.repayment-history-section h2 {
+  font-size: 1rem !important; /* Reduced from h4 */
+  font-weight: 600 !important;
+}
+
+.repayment-history-section p {
+  font-size: 0.75rem !important; /* Reduced from default */
+  color: #6b7280 !important;
+}
+
+.repayment-history-section .table th {
+  font-size: 0.7rem !important; /* Reduced table headers */
+  font-weight: 600 !important;
+}
+
+.repayment-history-section .table td {
+  font-size: 0.7rem !important; /* Reduced table data */
+}
+
+.repayment-history-section .badge {
+  font-size: 0.65rem !important; /* Reduced badge text */
+}
+
+.repayment-history-section .btn {
+  font-size: 0.7rem !important; /* Reduced button text */
+}
+
+.repayment-history-section .dropdown-toggle {
+  font-size: 0.7rem !important; /* Reduced dropdown text */
 }
 
 .text-green {
@@ -779,7 +812,7 @@ a:hover {
 
 /* Heading styling */
 .heading {
-  font-size: 1.5rem !important;
+  font-size: 1.25rem !important; /* Reduced from 1.5rem to match dashboard */
   margin-top: 10px;
 }
 

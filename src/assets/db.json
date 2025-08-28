@@ -218,14 +218,14 @@
       "id": "1",
       "title": "Total Repayments",
       "value": "$75,500",
-      "subtitle": "16 transactions",
+      "subtitle": "9 transactions",
       "icon": "bi bi-currency-dollar",
       "color": "green"
     },
     {
       "id": "2",
       "title": "Unique Customers",
-      "value": "8",
+      "value": "3",
       "subtitle": "active repayers",
       "icon": "bi bi-people",
       "color": "blue"
@@ -233,7 +233,7 @@
     {
       "id": "3",
       "title": "Average Repayment",
-      "value": "$4,719",
+      "value": "$8,389",
       "subtitle": "per transaction",
       "icon": "bi bi-graph-up",
       "color": "purple"
@@ -260,81 +260,213 @@
   "loanPortfolio": [
     {
       "id": "1",
-      "type": "Home Loans",
-      "amount": 2500000,
-      "count": 45,
-      "percentage": 35,
+      "type": "Home Renovation",
+      "amount": 200000,
+      "count": 1,
+      "percentage": 40,
       "status": "Active"
+    },
+    {
+      "id": "2",
+      "type": "Business",
+      "amount": 100000,
+      "count": 1,
+      "percentage": 20,
+      "status": "Active"
+    },
+    {
+      "id": "3",
+      "type": "Education",
+      "amount": 80000,
+      "count": 1,
+      "percentage": 16,
+      "status": "Active"
+    },
+    {
+      "id": "4",
+      "type": "Medical",
+      "amount": 50000,
+      "count": 1,
+      "percentage": 10,
+      "status": "Closed"
+    },
+    {
+      "id": "5",
+      "type": "Bike Purchase",
+      "amount": 150000,
+      "count": 1,
+      "percentage": 14,
+      "status": "Rejected"
     }
   ],
   "loanStatusDistribution": [
     {
       "id": "1",
       "type": "Active",
-      "amount": 8900000,
-      "count": 250,
-      "percentage": 75,
+      "amount": 380000,
+      "count": 3,
+      "percentage": 60,
       "status": "Active"
+    },
+    {
+      "id": "2",
+      "type": "Closed",
+      "amount": 50000,
+      "count": 1,
+      "percentage": 20,
+      "status": "Closed"
+    },
+    {
+      "id": "3",
+      "type": "Rejected",
+      "amount": 150000,
+      "count": 1,
+      "percentage": 20,
+      "status": "Rejected"
     }
   ],
   "disbursementTrends": [
     {
       "id": "1",
       "month": "Jan 2024",
-      "currentYear": 1200000,
-      "previousYear": 980000,
-      "growth": 22.4
+      "currentYear": 380000,
+      "previousYear": 0,
+      "growth": 100
+    },
+    {
+      "id": "2",
+      "month": "Feb 2024",
+      "currentYear": 0,
+      "previousYear": 0,
+      "growth": 0
+    },
+    {
+      "id": "3",
+      "month": "Mar 2024",
+      "currentYear": 0,
+      "previousYear": 0,
+      "growth": 0
     }
   ],
   "repaymentRates": [
     {
       "id": "1",
       "month": "Jan 2024",
-      "fullyRepaid": 45,
-      "overdue": 8,
-      "defaulted": 2,
-      "total": 55,
-      "repaymentRate": 81.8
+      "fullyRepaid": 0,
+      "overdue": 0,
+      "defaulted": 0,
+      "total": 3,
+      "repaymentRate": 0
+    },
+    {
+      "id": "2",
+      "month": "Feb 2024",
+      "fullyRepaid": 0,
+      "overdue": 0,
+      "defaulted": 0,
+      "total": 3,
+      "repaymentRate": 0
+    },
+    {
+      "id": "3",
+      "month": "Mar 2024",
+      "fullyRepaid": 0,
+      "overdue": 0,
+      "defaulted": 0,
+      "total": 3,
+      "repaymentRate": 0
     }
   ],
   "interestRevenue": [
     {
       "id": "1",
       "month": "Jan 2024",
-      "homeLoans": 45000,
-      "personalLoans": 28000,
-      "businessLoans": 52000,
-      "educationLoans": 12000,
-      "total": 137000
+      "homeLoans": 8000,
+      "personalLoans": 0,
+      "businessLoans": 4000,
+      "educationLoans": 3000,
+      "total": 15000
+    },
+    {
+      "id": "2",
+      "month": "Feb 2024",
+      "homeLoans": 8000,
+      "personalLoans": 0,
+      "businessLoans": 4000,
+      "educationLoans": 3000,
+      "total": 15000
+    },
+    {
+      "id": "3",
+      "month": "Mar 2024",
+      "homeLoans": 8000,
+      "personalLoans": 0,
+      "businessLoans": 4000,
+      "educationLoans": 3000,
+      "total": 15000
     }
   ],
   "riskAnalysis": [
     {
       "id": "1",
       "region": "North Region",
-      "totalLoans": 450,
-      "activeLoans": 380,
-      "overdueLoans": 45,
-      "defaultedLoans": 25,
-      "riskScore": 15.6
+      "totalLoans": 5,
+      "activeLoans": 3,
+      "overdueLoans": 0,
+      "defaultedLoans": 0,
+      "riskScore": 0
     }
   ],
   "customerSegments": [
     {
       "id": "1",
       "segment": "Salaried Employees",
-      "loanAmount": 3200000,
-      "customerCount": 180,
-      "averageLoanSize": 17778,
-      "percentage": 45
+      "loanAmount": 200000,
+      "customerCount": 1,
+      "percentage": 33.3
+    },
+    {
+      "id": "2",
+      "segment": "Self-Employed",
+      "loanAmount": 300000,
+      "customerCount": 1,
+      "percentage": 33.3
+    },
+    {
+      "id": "3",
+      "segment": "Freelancer",
+      "loanAmount": 80000,
+      "customerCount": 1,
+      "percentage": 33.4
     }
   ],
   "approvalFunnel": [
     {
       "id": "1",
       "stage": "Applications Received",
-      "count": 1250,
+      "count": 5,
       "percentage": 100,
+      "conversionRate": 100
+    },
+    {
+      "id": "2",
+      "stage": "Under Review",
+      "count": 5,
+      "percentage": 100,
+      "conversionRate": 100
+    },
+    {
+      "id": "3",
+      "stage": "Approved",
+      "count": 3,
+      "percentage": 60,
+      "conversionRate": 60
+    },
+    {
+      "id": "4",
+      "stage": "Active",
+      "count": 3,
+      "percentage": 60,
       "conversionRate": 100
     }
   ],
