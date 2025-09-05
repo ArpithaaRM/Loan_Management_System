@@ -18,19 +18,16 @@ export interface LoanWithRepayments {
   providedIn: "root",
 })
 export class UserService {
-  private apiUrl = "http://localhost:3000";
+  private apiUrl = "http://localhost:5000";
 
-  // Get userId from localStorage if available, else empty string
   private currentUserId: string = localStorage.getItem("loggedInUserId") || "";
 
   constructor(private http: HttpClient) {}
 
-  // Get current user ID
   getCurrentUserId(): string {
     return this.currentUserId;
   }
 
-  // Set current user ID (should also update localStorage)
   setCurrentUserId(userId: string): void {
     this.currentUserId = userId;
     localStorage.setItem("loggedInUserId", userId);
@@ -45,6 +42,12 @@ export class UserService {
       payload
     );
   }
+
+
+  getDashboard(userId: string) {
+  return this.http.get<any>(`${this.apiUrl}/api/users/${userId}/dashboard`);
+}
+
 
   getUser(userId: string): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
@@ -70,12 +73,10 @@ export class UserService {
     );
   }
 
-  // Get current user's loans with repayment history
   getCurrentUserLoansWithRepayments(): Observable<LoanWithRepayments[]> {
     return this.getUserLoansWithRepayments(this.currentUserId);
   }
 
-  // Get loans with repayment history for a specific user
   getUserLoansWithRepayments(userId: string): Observable<LoanWithRepayments[]> {
     return forkJoin({
       loans: this.getLoans(userId),

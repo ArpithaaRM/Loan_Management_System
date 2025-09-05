@@ -17,7 +17,6 @@ export class AdminDashboardComponent implements OnInit {
   repayments: any[] = [];
   users: any[] = [];
 
-  // dashboard stats
   totalLoans = 0;
   totalAmount = 0;
   totalRepayments = 0;
@@ -35,7 +34,7 @@ export class AdminDashboardComponent implements OnInit {
         this.totalLoans = loans.length;
         this.totalAmount = loans.reduce((sum, l) => sum + l.amount, 0);
       },
-      error: (err) => console.error('❌ Failed to fetch loans:', err),
+      error: (err) => console.error('Failed to fetch loans:', err),
     });
 
     this.adminService.getAllRepayments().subscribe({
@@ -44,14 +43,14 @@ export class AdminDashboardComponent implements OnInit {
         this.totalRepayments = repayments.reduce((sum, r) => sum + r.amount, 0);
 
       },
-      error: (err) => console.error('❌ Failed to fetch repayments:', err),
+      error: (err) => console.error('Failed to fetch repayments:', err),
     });
 
     this.adminService.getAllUsers().subscribe({
       next: (users) => {
         this.users = users;
       },
-      error: (err) => console.error('❌ Failed to fetch users:', err),
+      error: (err) => console.error('Failed to fetch users:', err),
     });
   }
 }

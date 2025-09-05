@@ -116,7 +116,7 @@
       "amount": 150000,
       "purpose": "Bike Purchase",
       "duration": 12,
-      "status": "Rejected"
+      "status": "Active"
     },
     {
       "id": "102",

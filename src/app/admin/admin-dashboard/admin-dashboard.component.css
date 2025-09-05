@@ -23,7 +23,7 @@
   margin-bottom: 4px;
 }
 
-/* Action Cards */
+
 .action-card {
   border-radius: 12px;
   padding: 5px 16px;
@@ -60,7 +60,6 @@
   font-size: 12px;
 }
 
-/* Generic card style */
 .stat-card {
   background: white;
   border-radius: 12px;
@@ -89,7 +88,6 @@
   font-size: 0.5rem;
 }
 
-/* Colored left borders */
 .border-left-blue {
   border-left: 4px solid var(--primary-color);
 }
@@ -106,7 +104,6 @@
   border-left: 4px solid #9f28f9;
 } 
 
-/* Icon colors */
 .icon-primary, .plus {
   color: var(--primary-color);
 }

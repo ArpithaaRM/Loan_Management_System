@@ -21,7 +21,6 @@ export class LoanPurposeChartComponent implements OnInit {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
-  // ✅ Pie chart options
   pieChartOptions: ChartConfiguration<"pie">["options"] = {
     responsive: true,
     plugins: {
@@ -43,12 +42,10 @@ export class LoanPurposeChartComponent implements OnInit {
     datasets: [{ data: [], backgroundColor: [] }],
   };
 
-  // Force-cast DataLabelsPlugin
   pieChartPlugins: Plugin<"pie">[] = [
     DataLabelsPlugin as unknown as Plugin<"pie">,
   ];
 
-  // ✅ Line chart options
   lineChartOptions: ChartConfiguration<"line">["options"] = {
     responsive: true,
     plugins: { legend: { display: false } },
@@ -73,7 +70,6 @@ export class LoanPurposeChartComponent implements OnInit {
   }
 
   private loadChartData(): void {
-    // ✅ Get loans for Pie chart (loan purposes distribution)
     this.adminService.getAllLoans().subscribe({
       next: (loans) => {
         const purposeGroups: Record<string, number> = {};
@@ -98,10 +94,9 @@ export class LoanPurposeChartComponent implements OnInit {
           ],
         };
       },
-      error: (err) => console.error("❌ Failed to fetch loans for chart:", err),
+      error: (err) => console.error("Failed to fetch loans for chart:", err),
     });
 
-    // ✅ Get repayments for Line chart (income trend over months)
     this.adminService.getAllRepayments().subscribe({
       next: (repayments) => {
         const monthlyIncome: Record<string, number> = {};
@@ -127,7 +122,7 @@ export class LoanPurposeChartComponent implements OnInit {
         };
       },
       error: (err) =>
-        console.error("❌ Failed to fetch repayments for chart:", err),
+        console.error("Failed to fetch repayments for chart:", err),
     });
   }
 }
