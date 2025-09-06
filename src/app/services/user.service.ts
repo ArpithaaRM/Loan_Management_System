@@ -37,7 +37,7 @@ export class UserService {
     userId: string,
     payload: { currentPassword: string; newPassword: string }
   ): Observable<any> {
-    return this.http.put<any>(
+    return this.http.patch<any>(
       `${this.apiUrl}/users/${userId}/password`,
       payload
     );
@@ -50,23 +50,23 @@ export class UserService {
 
 
   getUser(userId: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
+    return this.http.get<User>(`${this.apiUrl}/api/users/${userId}`);
   }
 
   getLoans(userId: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/loans?userId=${userId}`);
+    return this.http.get<any[]>(`${this.apiUrl}/api/loans?userId=${userId}`);
   }
 
   getRepayments(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/repayments`);
+    return this.http.get<any[]>(`${this.apiUrl}/api/repayments`);
   }
 
   updateUser(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/users/${id}`, data);
+    return this.http.patch<any>(`${this.apiUrl}/api/users/${id}`, data);
   }
 
   getRepaymentsByLoanIds(loanIds: number[]): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/repayments`).pipe(
+    return this.http.get<any[]>(`${this.apiUrl}/api/repayments`).pipe(
       map((repayments) =>
         repayments.filter((r) => loanIds.includes(Number(r.loanId)))
       )

@@ -9,22 +9,22 @@ import { RouterModule } from '@angular/router';
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css'],
-  imports: [
-    CommonModule,        
-    ReactiveFormsModule,
-    RouterModule
-  ],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   standalone: true
 })
 export class ProfileComponent implements OnInit {
   activeTab: 'profile' | 'security' = 'profile';
   user: any;
-  editMode: boolean = false; 
+  editMode = false;
   profileForm: FormGroup;
   passwordForm: FormGroup;
   private originalProfileData: any;
 
-  constructor(private fb: FormBuilder, private userService: UserService,  @Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(
+    private fb: FormBuilder,
+    private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
     // Profile form
     this.profileForm = this.fb.group({
       name: [{ value: '', disabled: true }, Validators.required],
@@ -45,15 +45,14 @@ export class ProfileComponent implements OnInit {
     );
   }
 
-ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {   // ✅ Safe check
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
       const userId = localStorage.getItem('loggedInUserId');
-
       if (userId) {
         this.userService.getUser(userId).subscribe({
           next: (res) => {
-            console.log("User fetched:", res);
             this.user = res;
+            this.originalProfileData = { ...res }; 
 
             this.profileForm.patchValue({
               name: res.name,
@@ -63,55 +62,48 @@ ngOnInit(): void {
               address: res.details?.address
             });
           },
-          error: (err) => console.error("❌ Error fetching user:", err)
+          error: (err) => console.error('Error fetching user:', err)
         });
-      } else {
-        console.warn("⚠️ No loggedInUserId found in localStorage.");
       }
     }
   }
 
   enableEdit() {
     this.editMode = true;
-    this.profileForm.get('name')?.enable();
-    this.profileForm.get('email')?.enable();
-    this.profileForm.get('address')?.enable();
+    ['name', 'email', 'phone', 'address'].forEach((field) =>
+      this.profileForm.get(field)?.enable()
+    );
   }
 
-   cancelEdit() {
+  cancelEdit() {
     this.editMode = false;
-    this.profileForm.patchValue(this.originalProfileData); // restore snapshot
-    this.profileForm.disable(); // lock again
+    this.profileForm.patchValue(this.originalProfileData);
+    this.profileForm.disable();
   }
 
   saveProfile() {
     if (this.profileForm.valid) {
       const updatedData = {
         ...this.user,
-        name: this.profileForm.value.name,
-        email: this.profileForm.value.email,
-        phone: this.profileForm.value.phone,
+        name: this.profileForm.getRawValue().name,
+        email: this.profileForm.getRawValue().email,
+        phone: this.profileForm.getRawValue().phone,
         details: {
           ...this.user.details,
-          dateJoined: this.profileForm.value.dateJoined,
-          address: this.profileForm.value.address
+          address: this.profileForm.getRawValue().address,
+          dateJoined: this.user.details?.dateJoined 
         }
       };
 
-      this.userService.updateUser(this.user.id, updatedData).subscribe({
+      this.userService.updateUser(this.user._id || this.user.id, updatedData).subscribe({
         next: (res) => {
           this.user = res;
+          this.originalProfileData = { ...res };
           this.editMode = false;
-
-          // Disable fields again
-          this.profileForm.get('name')?.disable();
-          this.profileForm.get('email')?.disable();
-          this.profileForm.get('phone')?.disable();
-          this.profileForm.get('dateJoined')?.disable();
-          this.profileForm.get('address')?.disable();
-
-          alert('✅ Profile updated successfully');
-        }
+          this.profileForm.disable();
+          alert('Profile updated successfully');
+        },
+        error: (err) => alert('Failed to update profile: ' + err.message)
       });
     }
   }
@@ -120,20 +112,17 @@ ngOnInit(): void {
     if (this.passwordForm.valid) {
       const { currentPassword, newPassword } = this.passwordForm.value;
 
-      // Check old password (client-side)
       if (currentPassword !== this.user.password) {
         alert('Current password is incorrect');
         return;
       }
 
-      const updatedData = {
-        ...this.user,
-        password: newPassword 
-      };
+      const updatedData = { ...this.user, password: newPassword };
 
-      this.userService.updateUser(this.user.id, updatedData).subscribe({
+      this.userService.updateUser(this.user._id || this.user.id, updatedData).subscribe({
         next: () => {
           this.user.password = newPassword;
+          console.log(this.user.password)
           alert('Password updated successfully');
           this.passwordForm.reset();
         },
@@ -143,8 +132,8 @@ ngOnInit(): void {
   }
 
   private passwordsMatch(form: FormGroup) {
-    const newPassword = form.get('newPassword')?.value;
-    const confirmPassword = form.get('confirmPassword')?.value;
-    return newPassword === confirmPassword ? null : { mismatch: true };
+    return form.get('newPassword')?.value === form.get('confirmPassword')?.value
+      ? null
+      : { mismatch: true };
   }
 }

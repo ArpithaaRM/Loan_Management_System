@@ -36,3 +36,11 @@ export const getUserDashboard = async (userId) => {
     outstandingBalance
   };
 };
+
+export const getUserById = async (id) => {
+  return await User.findById(id);
+};
+
+export const updateUser = async (id, updates) => {
+  return await User.findByIdAndUpdate(id, updates, { new: true });
+};
