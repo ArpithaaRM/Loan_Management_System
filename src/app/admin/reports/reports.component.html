@@ -95,7 +95,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let transaction of getFilteredRepaymentHistory()">
-            <td>{{ transaction.date }}</td>
+            <td>{{ formatDate(transaction.date) }}</td>
             <td>{{ transaction.customer }}</td>
             <td>{{ transaction.loanId }}</td>
             <td class="fw-semibold text-success">{{ formatCurrency(transaction.amount) }}</td>

@@ -5,7 +5,7 @@ import { UserProfile, LoanRecord, RepaymentRecord } from '../modals/repayment.in
 
 @Injectable({ providedIn: 'root' })
 export class RepaymentService {
-  private baseUrl = 'http://localhost:3000';
+  private baseUrl = 'http://localhost:5000';
 
   constructor(private http: HttpClient) {}
 
