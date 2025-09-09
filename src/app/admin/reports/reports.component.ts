@@ -6,13 +6,6 @@ import { ReportsService } from '../../services/reports.service';
 import {
   RepaymentTransaction,
   KPIMetric,
-  LoanPortfolioItem,
-  DisbursementTrend,
-  RepaymentRate,
-  InterestRevenue,
-  RiskAnalysis,
-  CustomerSegment,
-  ApprovalFunnel,
   ReportData
 } from '../../modals/reports.interface';
 
@@ -31,76 +24,55 @@ export class ReportsComponent implements OnInit {
   }
 
   loadData() {
-    // Load KPI metrics
-    this.reportsService.getKPIMetrics().subscribe(data => {
-      this.kpiMetrics = data;
-    });
+    // Initialize KPI metrics locally (values updated after loading repayment history)
+    this.kpiMetrics = [
+      { id: 1, title: 'Total Repayments', value: '$0', subtitle: '0 transactions', icon: 'bi bi-currency-dollar', color: 'primary' },
+      { id: 2, title: 'Unique Customers', value: '0', subtitle: 'active repayers', icon: 'bi bi-people', color: 'info' },
+      { id: 3, title: 'Average Repayment', value: '$0', subtitle: 'per transaction', icon: 'bi bi-graph-up', color: 'warning' },
+      { id: 4, title: 'This Month', value: '$0', subtitle: 'this month total', icon: 'bi bi-calendar', color: 'success' },
+    ];
 
-    // Load repayment history
-    this.reportsService.getRepaymentHistoryExpanded().subscribe(data => {
-      this.repaymentHistory = data;
-      // Update KPI metrics after loading repayment history
-      this.updateKPIMetrics();
-    });
-
-    // Load other data as needed
-    this.reportsService.getLoanPortfolio().subscribe(data => {
-      this.loanPortfolio = data;
-    });
-
-    this.reportsService.getLoanStatusDistribution().subscribe(data => {
-      this.loanStatusDistribution = data;
-    });
-
-    this.reportsService.getDisbursementTrends().subscribe(data => {
-      this.disbursementTrends = data;
-    });
-
-    this.reportsService.getRepaymentRates().subscribe(data => {
-      this.repaymentRates = data;
-    });
-
-    this.reportsService.getInterestRevenue().subscribe(data => {
-      this.interestRevenue = data;
-    });
-
-    this.reportsService.getRiskAnalysis().subscribe(data => {
-      this.riskAnalysis = data;
-    });
-
-    this.reportsService.getCustomerSegments().subscribe(data => {
-      this.customerSegments = data;
+    // Load repayment history with initial filters
+    this.reportsService.getFilteredRepaymentHistory('All Time', 'All Customers').subscribe({
+      next: (data) => {
+        this.repaymentHistory = Array.isArray(data) ? data : [];
+        // Update KPI metrics after loading repayment history
+        this.updateKPIMetrics();
+      },
+      error: (error) => {
+        console.error('Error loading repayment history:', error);
+        this.repaymentHistory = [];
+        this.updateKPIMetrics();
+      }
     });
 
     // Load users for customer filters (single source of truth)
-    this.reportsService.getUsers().subscribe(users => {
-      const userNames = users.map(u => u.name).filter(Boolean);
-      this.customerFilters = ['All Customers', ...Array.from(new Set(userNames))];
-    });
-
-    this.reportsService.getApprovalFunnel().subscribe(data => {
-      this.approvalFunnel = data;
+    this.reportsService.getUsers().subscribe({
+      next: (users) => {
+        if (Array.isArray(users)) {
+          const userNames = users.map(u => u.name).filter(Boolean);
+          this.customerFilters = ['All Customers', ...Array.from(new Set(userNames))];
+        } else {
+          this.customerFilters = ['All Customers'];
+        }
+      },
+      error: (error) => {
+        console.error('Error loading users:', error);
+        this.customerFilters = ['All Customers'];
+      }
     });
   }
 
   // Component properties - will be populated by service
   kpiMetrics: KPIMetric[] = [];
   repaymentHistory: RepaymentTransaction[] = [];
-  loanPortfolio: LoanPortfolioItem[] = [];
-  loanStatusDistribution: LoanPortfolioItem[] = [];
-  disbursementTrends: DisbursementTrend[] = [];
-  repaymentRates: RepaymentRate[] = [];
-  interestRevenue: InterestRevenue[] = [];
-  riskAnalysis: RiskAnalysis[] = [];
-  customerSegments: CustomerSegment[] = [];
-  approvalFunnel: ApprovalFunnel[] = [];
 
   // Filter states
   selectedTimeFilter = 'All Time';
   selectedCustomerFilter = 'All Customers';
 
   // Dynamic filters - will be populated from service
-  timeFilters = ['All Time', 'This Month', 'Last Month', 'This Year'];
+  timeFilters = ['All Time', 'Last 30 Days', 'Last 90 Days', 'This Year', 'Last Year'];
   customerFilters: string[] = ['All Customers'];
 
   // Modal state
@@ -109,7 +81,12 @@ export class ReportsComponent implements OnInit {
     title: '',
     subtitle: '',
     icon: '',
-    color: 'primary'
+    color: 'primary',
+    metrics: [],
+    chartData: [],
+    tableData: [],
+    tableHeaders: [],
+    insights: []
   };
 
   // Methods
@@ -121,7 +98,7 @@ export class ReportsComponent implements OnInit {
 
   exportPDF() {
     const filteredData = this.getFilteredRepaymentHistory();
-    const filename = `repayment_history_${this.selectedTimeFilter.replace(' ', '_')}_${new Date().toISOString().split('T')[0]}.html`;
+    const filename = `repayment_history_${this.selectedTimeFilter.replace(' ', '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
     this.reportsService.exportPDF(filteredData, filename);
   }
 
@@ -129,58 +106,40 @@ export class ReportsComponent implements OnInit {
     return `$${amount.toLocaleString()}`;
   }
 
-  // Get filtered data based on selected filters
-  getFilteredRepaymentHistory(): RepaymentTransaction[] {
-    let filtered = this.repaymentHistory;
+  formatDate(dateString: string): string {
+    if (!dateString) return '';
     
-    // Apply time filter
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    
-    switch (this.selectedTimeFilter) {
-      case 'This Month':
-        filtered = filtered.filter(item => {
-          const itemDate = new Date(item.date);
-          const matches = itemDate.getMonth() === currentMonth && itemDate.getFullYear() === currentYear;
-          return matches;
-        });
-        break;
-      case 'Last Month':
-        const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-        const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-        filtered = filtered.filter(item => {
-          const itemDate = new Date(item.date);
-          const matches = itemDate.getMonth() === lastMonth && itemDate.getFullYear() === lastMonthYear;
-          return matches;
-        });
-        break;
-      case 'This Year':
-        filtered = filtered.filter(item => {
-          const itemDate = new Date(item.date);
-          const matches = itemDate.getFullYear() === currentYear;
-          return matches;
-        });
-        break;
-      case 'All Time':
-      default:
-        break;
-    }
-    
-    // Apply customer filter
-    if (this.selectedCustomerFilter !== 'All Customers') {
-      filtered = filtered.filter(item => {
-        const matches = item.customer === this.selectedCustomerFilter;
-        return matches;
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
       });
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return dateString;
     }
-    
-    return filtered;
+  }
+
+  // Get filtered data - now returns the already filtered data from backend
+  getFilteredRepaymentHistory(): RepaymentTransaction[] {
+    return this.repaymentHistory;
   }
 
   // Calculate total metrics
   getTotalMetrics() {
     const filteredData = this.getFilteredRepaymentHistory();
+    
+    // Ensure filteredData is an array
+    if (!Array.isArray(filteredData)) {
+      return {
+        totalRepayments: 0,
+        uniqueCustomers: 0,
+        averageRepayment: 0
+      };
+    }
+    
     const totalRepayments = filteredData.reduce((sum, item) => sum + item.amount, 0);
     const uniqueCustomers = new Set(filteredData.map(item => item.customer)).size;
     const averageRepayment = filteredData.length > 0 ? totalRepayments / filteredData.length : 0;
@@ -197,51 +156,74 @@ export class ReportsComponent implements OnInit {
     const metrics = this.getTotalMetrics();
     
     if (this.kpiMetrics.length >= 4) {
-    this.kpiMetrics[0].value = `$${metrics.totalRepayments.toLocaleString()}`;
-    this.kpiMetrics[0].subtitle = `${this.getFilteredRepaymentHistory().length} transactions`;
-    
-    this.kpiMetrics[1].value = metrics.uniqueCustomers.toString();
-    this.kpiMetrics[1].subtitle = 'active repayers';
-    
-    this.kpiMetrics[2].value = `$${metrics.averageRepayment.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
-    this.kpiMetrics[2].subtitle = 'per transaction';
-    
-    // Calculate this month's estimated monthly based on current month data
-    const currentMonthData = this.repaymentHistory.filter(item => {
-      const itemDate = new Date(item.date);
-      const now = new Date();
-      return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
-    });
-    const thisMonthTotal = currentMonthData.reduce((sum, item) => sum + item.amount, 0);
-    this.kpiMetrics[3].value = `$${thisMonthTotal.toLocaleString()}`;
-    this.kpiMetrics[3].subtitle = 'this month total';
+      this.kpiMetrics[0].value = `$${metrics.totalRepayments.toLocaleString()}`;
+      this.kpiMetrics[0].subtitle = `${this.getFilteredRepaymentHistory().length} transactions`;
+      
+      this.kpiMetrics[1].value = metrics.uniqueCustomers.toString();
+      this.kpiMetrics[1].subtitle = 'active repayers';
+      
+      this.kpiMetrics[2].value = `$${metrics.averageRepayment.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+      this.kpiMetrics[2].subtitle = 'per transaction';
+      
+      // Calculate this month's estimated monthly based on current month data
+      if (Array.isArray(this.repaymentHistory)) {
+        const currentMonthData = this.repaymentHistory.filter(item => {
+          const itemDate = new Date(item.date);
+          const now = new Date();
+          return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
+        });
+        const thisMonthTotal = currentMonthData.reduce((sum, item) => sum + item.amount, 0);
+        this.kpiMetrics[3].value = `$${thisMonthTotal.toLocaleString()}`;
+        this.kpiMetrics[3].subtitle = 'this month total';
+      } else {
+        this.kpiMetrics[3].value = '$0';
+        this.kpiMetrics[3].subtitle = 'this month total';
+      }
     }
   }
 
   // Handle filter changes
   onFilterChange() {
-    this.updateKPIMetrics();
+    // Call backend with new filters
+    this.reportsService.getFilteredRepaymentHistory(this.selectedTimeFilter, this.selectedCustomerFilter).subscribe({
+      next: (data) => {
+        this.repaymentHistory = Array.isArray(data) ? data : [];
+        // Update KPI metrics after loading filtered repayment history
+        this.updateKPIMetrics();
+      },
+      error: (error) => {
+        console.error('Error loading filtered repayment history:', error);
+        this.repaymentHistory = [];
+        this.updateKPIMetrics();
+      }
+    });
   }
 
   // Show specific analytics report with beautiful modal
   showReport(reportType: string) {
-    // Fetch report data from service - no fallback, only db.json data
-    this.reportsService.getReportData(reportType).subscribe(
-      (data) => {
-        this.currentReport = data;
-    // Show the modal
-    const modal = document.getElementById('reportModal');
-    if (modal) {
-      const bootstrapModal = new (window as any).bootstrap.Modal(modal);
-      bootstrapModal.show();
-    }
+    // Fetch report data from service
+    this.reportsService.getReportData(reportType).subscribe({
+      next: (data) => {
+        this.currentReport = {
+          ...data,
+          metrics: data.metrics || [],
+          chartData: data.chartData || [],
+          tableData: data.tableData || [],
+          tableHeaders: data.tableHeaders || [],
+          insights: data.insights || []
+        };
+        // Show the modal
+        const modal = document.getElementById('reportModal');
+        if (modal) {
+          const bootstrapModal = new (window as any).bootstrap.Modal(modal);
+          bootstrapModal.show();
+        }
       },
-      (error) => {
+      error: (error) => {
         console.error('Error fetching report data:', error);
-        // No fallback - user should ensure JSON server is running
-        alert('Unable to load report data. Please ensure the JSON server is running.');
+        alert('Unable to load report data. Please ensure the backend server is running.');
       }
-    );
+    });
   }
 
   // Export report functionality
@@ -355,105 +337,125 @@ export class ReportsComponent implements OnInit {
     document.body.removeChild(link);
   }
 
-  // Export report as PDF (basic implementation)
+  // Export report as PDF using jsPDF
   exportReportAsPDF(reportData: any) {
-    // This is a basic PDF export implementation
-    // For production, you might want to use a library like jsPDF or html2pdf
-    
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      const reportHTML = this.generateReportHTML(reportData);
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>${reportData.title}</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
-            .section { margin-bottom: 25px; }
-            .section-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #333; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #f2f2f2; font-weight: bold; }
-            .metric { display: inline-block; margin: 10px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; text-align: center; min-width: 120px; }
-            .metric-value { font-size: 24px; font-weight: bold; color: #007bff; }
-            .metric-label { font-size: 12px; color: #666; margin-top: 5px; }
-            .insight { margin: 5px 0; padding-left: 20px; }
-            @media print { body { margin: 0; } }
-          </style>
-        </head>
-        <body>
-          ${reportHTML}
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.print();
-    }
+    import('jspdf').then(({ jsPDF }) => {
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.text(reportData.title, 20, 20);
+      
+      // Add subtitle
+      doc.setFontSize(14);
+      doc.text(reportData.subtitle, 20, 30);
+      
+      // Add generation date
+      doc.setFontSize(10);
+      doc.text(`Generated: ${reportData.generatedDate} ${reportData.generatedTime}`, 20, 40);
+      
+      let yPosition = 60;
+      
+      // Add metrics
+      if (reportData.metrics && reportData.metrics.length > 0) {
+        doc.setFontSize(16);
+        doc.text('Key Metrics', 20, yPosition);
+        yPosition += 15;
+        
+        doc.setFontSize(10);
+        reportData.metrics.forEach((metric: any) => {
+          doc.text(`${metric.label}: ${metric.value}`, 20, yPosition);
+          yPosition += 10;
+        });
+        yPosition += 10;
+      }
+      
+      // Add chart data
+      if (reportData.chartData && reportData.chartData.length > 0) {
+        doc.setFontSize(16);
+        doc.text(reportData.chartTitle || 'Chart Data', 20, yPosition);
+        yPosition += 15;
+        
+        doc.setFontSize(10);
+        reportData.chartData.forEach((item: any) => {
+          doc.text(`${item.label}: ${item.value} (${item.percentage}%)`, 20, yPosition);
+          yPosition += 10;
+        });
+        yPosition += 10;
+      }
+      
+      // Add table data
+      if (reportData.tableData && reportData.tableData.length > 0) {
+        doc.setFontSize(16);
+        doc.text(reportData.tableTitle || 'Table Data', 20, yPosition);
+        yPosition += 15;
+        
+        // Add table headers
+        if (reportData.tableHeaders && reportData.tableHeaders.length > 0) {
+          doc.setFontSize(10);
+          const headerText = reportData.tableHeaders.join(' | ');
+          doc.text(headerText, 20, yPosition);
+          yPosition += 10;
+          doc.line(20, yPosition, 190, yPosition);
+          yPosition += 5;
+        }
+        
+        // Add table rows
+        doc.setFontSize(9);
+        reportData.tableData.forEach((row: any[]) => {
+          if (yPosition > 280) { // Start new page if needed
+            doc.addPage();
+            yPosition = 20;
+          }
+          const rowText = row.map((cell: any) => cell.value).join(' | ');
+          doc.text(rowText, 20, yPosition);
+          yPosition += 8;
+        });
+        yPosition += 10;
+      }
+      
+      // Add insights
+      if (reportData.insights && reportData.insights.length > 0) {
+        doc.setFontSize(16);
+        doc.text('Key Insights', 20, yPosition);
+        yPosition += 15;
+        
+        doc.setFontSize(10);
+        reportData.insights.forEach((insight: string) => {
+          if (yPosition > 280) { // Start new page if needed
+            doc.addPage();
+            yPosition = 20;
+          }
+          doc.text(`• ${insight}`, 20, yPosition);
+          yPosition += 10;
+        });
+      }
+      
+      // Save the PDF
+      const filename = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(filename);
+    }).catch(() => {
+      // Fallback to text file if jsPDF is not available
+      const textContent = [
+        reportData.title,
+        reportData.subtitle,
+        `Generated: ${reportData.generatedDate} ${reportData.generatedTime}`,
+        '',
+        ...(reportData.metrics || []).map((m: any) => `${m.label}: ${m.value}`),
+        '',
+        ...(reportData.insights || []).map((i: string) => `• ${i}`)
+      ].join('\n');
+      
+      const blob = new Blob([textContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
   }
 
-  // Generate HTML for PDF export
-  private generateReportHTML(reportData: any): string {
-    let html = `
-      <div class="header">
-        <h1>${reportData.title}</h1>
-        <h3>${reportData.subtitle}</h3>
-        <p>Generated: ${reportData.generatedDate} ${reportData.generatedTime}</p>
-      </div>
-    `;
-    
-    // Add metrics
-    if (reportData.metrics.length > 0) {
-      html += '<div class="section">';
-      html += '<div class="section-title">Key Metrics</div>';
-      reportData.metrics.forEach((metric: any) => {
-        html += `
-          <div class="metric">
-            <div class="metric-value">${metric.value}</div>
-            <div class="metric-label">${metric.label}</div>
-          </div>
-        `;
-      });
-      html += '</div>';
-    }
-    
-    // Add chart data
-    if (reportData.chartData.length > 0) {
-      html += '<div class="section">';
-      html += `<div class="section-title">${reportData.chartTitle || 'Chart Data'}</div>`;
-      html += '<table>';
-      html += '<tr><th>Label</th><th>Value</th><th>Percentage</th><th>Count</th><th>Amount</th></tr>';
-      reportData.chartData.forEach((item: any) => {
-        html += `<tr><td>${item.label}</td><td>${item.value}</td><td>${item.percentage}%</td><td>${item.count}</td><td>${item.amount}</td></tr>`;
-      });
-      html += '</table></div>';
-    }
-    
-    // Add table data
-    if (reportData.tableData.length > 0) {
-      html += '<div class="section">';
-      html += `<div class="section-title">${reportData.tableTitle || 'Table Data'}</div>`;
-      html += '<table>';
-      if (reportData.tableHeaders.length > 0) {
-        html += '<tr>' + reportData.tableHeaders.map((header: string) => `<th>${header}</th>`).join('') + '</tr>';
-      }
-      reportData.tableData.forEach((row: any[]) => {
-        html += '<tr>' + row.map((cell: any) => `<td>${cell.value}</td>`).join('') + '</tr>';
-      });
-      html += '</table></div>';
-    }
-    
-    // Add insights
-    if (reportData.insights.length > 0) {
-      html += '<div class="section">';
-      html += '<div class="section-title">Key Insights</div>';
-      reportData.insights.forEach((insight: string) => {
-        html += `<div class="insight">• ${insight}</div>`;
-      });
-      html += '</div>';
-    }
-    
-    return html;
-  }
 }
