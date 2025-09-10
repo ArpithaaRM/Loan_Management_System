@@ -40,7 +40,7 @@
           <div class="mb-3">
             <strong>Personal Details:</strong>
             <div class="mt-2">
-              <p class="mb-1"><i class="fas fa-calendar me-2 text-muted"></i>DOB: {{ userDetails.user.details.dob || 'Not provided' }}</p>
+              <p class="mb-1"><i class="fas fa-calendar me-2 text-muted"></i>DOB: {{ formatDate(userDetails.user.details.dob) || 'Not provided' }}</p>
               <p class="mb-1"><i class="fas fa-id-card me-2 text-muted"></i>Aadhar: {{ userDetails.user.details.aadharNumber || 'Not provided' }}</p>
             </div>
           </div>
@@ -59,7 +59,7 @@
           <!-- Member Since -->
           <div>
             <strong>Member Since:</strong>
-            <p class="mb-0 text-muted">{{ userDetails.user.details.dateJoined || 'Not available' }}</p>
+            <p class="mb-0 text-muted">{{ formatDate(userDetails.user.details.dateJoined) || 'Not available' }}</p>
           </div>
         </div>
       </div>
@@ -67,7 +67,8 @@
 
     <!-- Statistics Cards -->
     <div class="col-md-8">
-      <div class="row mb-4 g-3 row-cols-2 row-cols-md-4">
+      <!-- Statistics Row 1 -->
+      <div class="row mb-4 g-3 row-cols-2 row-cols-md-2">
         <div class="col">
           <div class="card border-0 shadow-sm text-center h-100 transition">
             <div class="card-body">
@@ -87,7 +88,10 @@
             </div>
           </div>
         </div>
+      </div>
 
+      <!-- Statistics Row 2 -->
+      <div class="row mb-4 g-3 row-cols-3">
         <div class="col">
           <div class="card border-0 shadow-sm text-center h-100 transition">
             <div class="card-body">
@@ -107,6 +111,16 @@
             </div>
           </div>
         </div>
+
+        <div class="col">
+          <div class="card border-0 shadow-sm text-center h-100 transition">
+            <div class="card-body">
+              <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+              <h4 class="fw-bold text-danger">{{ userDetails.rejectedLoans }}</h4>
+              <small class="text-muted">Rejected</small>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Loan History -->
@@ -115,7 +129,7 @@
           <h5 class="mb-0"><i class="fas fa-history me-2"></i>Loan History</h5>
         </div>
         <div class="card-body">
-          <div *ngIf="userDetails.loans.length === 0" class="text-center py-4">
+          <div *ngIf="!userDetails.loans || userDetails.loans.length === 0" class="text-center py-4">
             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
             <p class="text-muted">No loans found</p>
           </div>
@@ -126,7 +140,8 @@
                 <h6 class="fw-bold mb-2">{{ loan.purpose }}</h6>
                 <p class="mb-1"><strong>Amount:</strong> ₹{{ loan.amount | number:'1.0-0' }}</p>
                 <p class="mb-1"><strong>Duration:</strong> {{ loan.duration }} months</p>
-                <p class="mb-0"><strong>Loan ID:</strong> {{ loan.id }}</p>
+                <p class="mb-1"><strong>Loan ID:</strong> {{ loan.id }}</p>
+                <p class="mb-0" *ngIf="loan.outstandingBalance"><strong>Outstanding:</strong> ₹{{ loan.outstandingBalance | number:'1.0-0' }}</p>
               </div>
               <div class="col-md-4 text-end">
                 <span class="badge rounded-pill px-3 py-2" [ngClass]="getLoanStatusClass(loan.status)">
@@ -144,12 +159,12 @@
           <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Repayment History</h5>
         </div>
         <div class="card-body">
-          <div *ngIf="userDetails.repayments.length === 0" class="text-center py-4">
+          <div *ngIf="!userDetails.repayments || userDetails.repayments.length === 0" class="text-center py-4">
             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
             <p class="text-muted">No repayments found</p>
           </div>
 
-          <div class="table-responsive" *ngIf="userDetails.repayments.length > 0">
+          <div class="table-responsive" *ngIf="userDetails.repayments && userDetails.repayments.length > 0">
             <table class="table table-hover align-middle">
               <thead class="table-light">
                 <tr>
@@ -161,7 +176,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let repayment of userDetails.repayments" class="repayment-row">
-                  <td>{{ repayment.date }}</td>
+                  <td>{{ formatDate(repayment.date) }}</td>
                   <td>{{ repayment.loanId }}</td>
                   <td class="fw-bold text-success">₹{{ repayment.amount | number:'1.0-0' }}</td>
                   <td>{{ repayment.id }}</td>
@@ -175,7 +190,7 @@
   </div>
 
   <!-- Loading -->
-  <div *ngIf="!userDetails" class="text-center py-5">
+  <div *ngIf="!userDetails && !error" class="text-center py-5">
     <div class="spinner-border text-primary spinner-border-lg" role="status">
       <span class="visually-hidden">Loading...</span>
     </div>
