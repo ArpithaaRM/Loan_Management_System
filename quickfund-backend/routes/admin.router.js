@@ -7,6 +7,7 @@ import {
   approveLoan,
   rejectLoan,
 } from "../controllers/admin.controller.js";
+import { getReportData, getRepaymentHistory } from "../controllers/report.admin.controller.js";
 
 const router = express.Router();
 
@@ -19,5 +20,9 @@ router.get("/users/:userId/details", getUserDetails);
 // Loan approval/rejection
 router.patch("/loans/:loanId/approve", approveLoan);
 router.patch("/loans/:loanId/reject", rejectLoan);
+
+// Admin report routes
+router.get("/reports/:reportType", getReportData);
+router.get("/reports/repayments/history", getRepaymentHistory);
 
 export default router;

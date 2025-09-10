@@ -1,48 +1,45 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, forkJoin } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { UserProfile, LoanRecord, RepaymentRecord } from '../modals/repayment.interface';
 
 @Injectable({ providedIn: 'root' })
 export class RepaymentService {
-  private baseUrl = 'http://localhost:5000';
+  private baseUrl = 'http://localhost:5000/api';
 
   constructor(private http: HttpClient) {}
 
+  // Current user profile
+  getMe(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.baseUrl}/users/profile`);
+  }
+
+  // All my repayments across loans
+  getMyRepayments(): Observable<RepaymentRecord[]> {
+    return this.http.get<RepaymentRecord[]>(`${this.baseUrl}/users/repayment`);
+  }
+
+  // Create a new repayment (server sets id and date)
+  createRepayment(repaymentData: { loanId: string | number; amount: number; }): Observable<RepaymentRecord> {
+    return this.http.post<RepaymentRecord>(`${this.baseUrl}/users/repayment`, {
+      loanId: repaymentData.loanId,
+      amount: repaymentData.amount
+    });
+  }
+
+  // Loan-specific repayments
+  getRepaymentsByLoan(loanId: string | number): Observable<RepaymentRecord[]> {
+    return this.http.get<RepaymentRecord[]>(`${this.baseUrl}/loans/${loanId}/repayments`);
+  }
+
+  // Aggregated summary compatible with component needs
+  getUserLoanSummary(userId: string): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>{
+    return this.http.get<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>(`${this.baseUrl}/users/loan-summary`);
+  }
+
+  // Legacy method used by component to resolve user by storage; map to /users
   getUsers(): Observable<UserProfile[]> {
-    return this.http.get<UserProfile[]>(`${this.baseUrl}/users`);
-  }
-
-  getLoans(): Observable<LoanRecord[]> {
-    return this.http.get<LoanRecord[]>(`${this.baseUrl}/loans`);
-  }
-
-  getRepayments(): Observable<RepaymentRecord[]> {
-    return this.http.get<RepaymentRecord[]>(`${this.baseUrl}/repayments`);
-  }
-
-  // Create a new repayment
-  createRepayment(repaymentData: Omit<RepaymentRecord, 'id' | 'date'>): Observable<RepaymentRecord> {
-    // Generate a unique ID and current date for the repayment
-    const newRepayment: RepaymentRecord = {
-      ...repaymentData,
-      id: Date.now().toString(), // Simple ID generation
-      date: new Date().toISOString().split('T')[0] // Format: YYYY-MM-DD
-    };
-    
-    return this.http.post<RepaymentRecord>(`${this.baseUrl}/repayments`, newRepayment);
-  }
-
-  // Get a user's loans and repayments merged
-  getUserLoanSummary(userId: string): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>
-  {
-    return forkJoin({ loans: this.getLoans(), repayments: this.getRepayments() }).pipe(
-      map(({ loans, repayments }) => {
-        const userLoans = loans.filter(l => String(l.userId) === String(userId));
-        const loanIds = new Set(userLoans.map(l => String(l.id)));
-        const userRepayments = repayments.filter(r => loanIds.has(String(r.loanId)));
-        return { loans: userLoans, repayments: userRepayments };
-      })
-    );
+    // Provide only current user for compatibility; callers will find by id
+    return this.getMe().pipe(map(me => [me]));
   }
 }

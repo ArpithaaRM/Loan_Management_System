@@ -23,12 +23,12 @@ export class ReportsService {
     if (timeFilter) params.append('timeFilter', timeFilter);
     if (customerFilter) params.append('customerFilter', customerFilter);
     
-    return this.http.get<RepaymentTransaction[]>(`${this.baseUrl}/api/reports/repayments/history?${params.toString()}`);
+    return this.http.get<RepaymentTransaction[]>(`${this.baseUrl}/api/admin/reports/repayments/history?${params.toString()}`);
   }
 
   // Get specific report data - now calls backend API
   getReportData(reportType: string): Observable<ReportData> {
-    return this.http.get<ReportData>(`${this.baseUrl}/api/reports/${reportType}`);
+    return this.http.get<ReportData>(`${this.baseUrl}/api/admin/reports/${reportType}`);
   }
 
 

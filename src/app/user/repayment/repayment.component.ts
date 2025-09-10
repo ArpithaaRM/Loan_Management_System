@@ -4,6 +4,7 @@ import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RepaymentService } from '../../services/repayment.service';
 import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment.interface';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-repayment',
@@ -13,17 +14,22 @@ import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment
   styleUrl: './repayment.component.css'
 })
 export class RepaymentComponent implements OnInit {
-  constructor(private repaymentService: RepaymentService, private router: Router) {}
+  constructor(private repaymentService: RepaymentService, private router: Router, private auth: AuthService) {}
 
   ngOnInit(): void {
-    const candidateId = this.getCurrentUserIdFromStorage();
+    // Prefer ID from JWT; fallback to /users/profile
+    const candidateId = this.auth.getCurrentUserId();
 
     if (candidateId) {
-      this.loadUserData(candidateId);
+      this.loadUserData(String(candidateId));
     } else {
-      // Session expired fallback
-      alert('Session expired, please log in again');
-      this.router.navigate(['/homepage']); 
+      this.repaymentService.getMe().subscribe({
+        next: (me) => this.loadUserData(String(me.id)),
+        error: () => {
+          alert('Session expired, please log in again');
+          this.router.navigate(['/homepage']);
+        }
+      });
     }
   }
 
@@ -125,7 +131,7 @@ export class RepaymentComponent implements OnInit {
       this.repaymentService.createRepayment(repaymentData).subscribe({
         next: (newRepayment) => {
           this.isSubmitting = false;
-          this.successMessage = `Payment of $${this.form.amount} submitted successfully!`;
+          this.successMessage = `Payment of ₹${this.form.amount} submitted successfully!`;
           
           // Reset form
           this.form = {
@@ -135,9 +141,9 @@ export class RepaymentComponent implements OnInit {
           };
           
           // Refresh data to show the new payment
-          const currentUserId = this.getCurrentUserIdFromStorage();
+          const currentUserId = this.auth.getCurrentUserId() || this.getCurrentUserIdFromStorage();
           if (currentUserId) {
-            this.loadUserData(currentUserId);
+            this.loadUserData(String(currentUserId));
           }
           
           // Clear success message after 5 seconds
@@ -173,5 +179,16 @@ export class RepaymentComponent implements OnInit {
       return 0;
     }
     return this.selectedLoan ? this.selectedLoan.amount - this.totalPaid : 0;
+  }
+
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 }
