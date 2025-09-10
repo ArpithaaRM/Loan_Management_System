@@ -8,12 +8,15 @@ import repaymentRoutes from "./routes/repayment.router.js";
 import reportRoutes from "./routes/report.admin.route.js";
 import emailRoutes from './routes/emailRoutes.js';
 import loanApplicationRoutes from './routes/loanApplication.router.js';
+import authRoutes from "./routes/auth.router.js";
+
 
 const app = express();
 
 app.use(express.json());
 app.use(cors());
 
+app.use("/api", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/repayments", repaymentRoutes);

@@ -34,54 +34,32 @@ export class RegisterComponent {
   onSubmit(): void {
     if (this.registerForm.valid) {
       const { name, email, phone, password, confirmPassword } = this.registerForm.value;
-
+  
       if (password !== confirmPassword) {
         this.errorMessage = 'Passwords do not match';
         return;
       }
   
-
-      this.authService.getUsers().subscribe(users => {
-        const emailExists = users.some(user => user.email === email);
+      const newUser: User = { name, email, phone, password, role: "user", details: { monthlyIncome: 0, employmentStatus: "", creditScore: 0, dateJoined: "", address: "", dob: "", aadharNumber: "", occupation: "" } };
   
-        if (emailExists) {
-          this.errorMessage = 'Email already registered. Please login instead.';
-          this.registerForm.reset();
-          return;
-        }
-
-        const newUser: User = {
-          name,
-          email,
-          phone,
-          password,
-          role: "user", 
-          details: {
-            monthlyIncome: 0,
-            employmentStatus: "",
-            creditScore: 0,
-            dateJoined: "",
-            address: "",
-            dob: "",
-            aadharNumber: "",
-            occupation: ""
-          }
-        };
-  
-        this.authService.registerUser(newUser).subscribe({
-          next: () => {
-            alert('Registration successful! Please login.');
-            this.switchToLogin.emit(); // switch back to login component
-          },
-          error: () => {
+      this.authService.registerUser(newUser).subscribe({
+        next: () => {
+          alert('Registration successful! Please login.');
+          this.switchToLogin.emit();
+        },
+        error: (err) => {
+          if (err.error && err.error.message) {
+            this.errorMessage = err.error.message;
+          } else {
             this.errorMessage = 'Registration failed. Please try again.';
           }
-        });
+        }
       });
     } else {
       this.registerForm.markAllAsTouched();
     }
   }
+  
   
 
 

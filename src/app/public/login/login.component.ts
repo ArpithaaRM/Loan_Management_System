@@ -30,27 +30,29 @@ export class LoginComponent {
   onSubmit(): void {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
-
+  
       this.authService.login(email, password).subscribe({
-        next: (user: User | null) => {
-          if(user){
-            if(user.role === 'admin'){
-              this.router.navigate(['/admin/dashboard']);
-            } else {
-              this.router.navigate(['/user/dashboard']);
-            }
+        next: () => {
+          const role = this.authService.getCurrentUserRole();
+          if (role === 'admin') {
+            this.router.navigate(['/admin/dashboard']);
           } else {
-            this.errorMessage = 'Invalid email or password';
+            this.router.navigate(['/user/dashboard']);
           }
         },
-        error: () => {
-          this.errorMessage = 'Login failed. Please try again.';
+        error: (err) => {
+          if (err.error && err.error.message) {
+            this.errorMessage = err.error.message;
+          } else {
+            this.errorMessage = 'Registration failed. Please try again.';
+          }
         }
       });
     } else {
       this.loginForm.markAllAsTouched();
     }
   }
+  
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
