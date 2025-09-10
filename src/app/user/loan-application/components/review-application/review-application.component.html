@@ -161,7 +161,7 @@
     <button type="button" 
             class="btn btn-bg-primary text-white btn-md"
             [disabled]="!canSubmit()"
-            (click)="submitApplication()">
+            (click)="submitApplication(application, selectedFiles)">
       <i class="bi bi-send me-2" *ngIf="!isSubmitting"></i>
       <span class="spinner-border spinner-border-sm me-2" 
             *ngIf="isSubmitting" 

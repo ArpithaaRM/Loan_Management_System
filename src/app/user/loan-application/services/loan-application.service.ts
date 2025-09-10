@@ -1,10 +1,15 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { LoanApplication, PersonalInfo, PageType } from '../interfaces/loan-application.interface';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { tap, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LoanApplicationService {
+  private baseUrl = 'http://localhost:5000/api/loan-applications';
+
   private readonly initialApplication: LoanApplication = {
     personalInfo: {
       firstName: '',
@@ -55,6 +60,8 @@ export class LoanApplicationService {
              app.purpose);
   });
 
+  constructor(private http: HttpClient) {}
+
   updateApplication(updates: Partial<LoanApplication>): void {
     this._application.update(current => ({ ...current, ...updates }));
   }
@@ -103,5 +110,45 @@ export class LoanApplicationService {
                 (Math.pow(1 + monthlyRate, durationMonths) - 1);
     
     return Math.round(emi);
+  }
+  
+  /**
+   * Load loan application data from backend by ID
+   * @param id Application ID
+   */
+  loadApplication(id: string): Observable<LoanApplication> {
+    return this.http.get<LoanApplication>(`${this.baseUrl}/${id}`).pipe(
+      tap(app => this._application.set(app))
+    );
+  }
+
+  /**
+   * Submit (create or update) loan application to backend with files
+   * Uses multipart/form-data.
+   * @param application LoanApplication data (without files)
+   * @param files Map of document field names to File objects
+   */
+  submitApplication(application: LoanApplication, files: { [key: string]: File }): Observable<any> {
+    const formData = new FormData();
+
+    // Append application data as JSON string
+    formData.append('data', JSON.stringify(application));
+
+    // Append files with their keys
+    Object.entries(files).forEach(([key, file]) => {
+      if (file) {
+        formData.append(key, file, file.name);
+      }
+    });
+
+    // POST to backend API
+    return this.http.post(this.baseUrl, formData).pipe(
+      tap((response: any) => {
+        // Assuming backend returns the created/updated application object
+        if (response && response.loanApplication) {
+          this._application.set(response.loanApplication);
+        }
+      })
+    );
   }
 }

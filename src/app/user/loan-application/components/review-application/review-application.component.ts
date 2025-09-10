@@ -21,10 +21,12 @@ export class ReviewApplicationComponent implements OnInit {
   creditCheckConsent = false;
   isSubmitting = false;
 
+  selectedFiles: { [key: string]: File } = {};
+
   readonly loanPurposes = LOAN_PURPOSES;
   readonly loanDurations = LOAN_DURATIONS;
 
-  constructor(private loanApplicationService: LoanApplicationService) {}
+  constructor(private loanApplicationService: LoanApplicationService) { }
 
   ngOnInit(): void {
     this.application = this.loanApplicationService.application();
@@ -32,7 +34,7 @@ export class ReviewApplicationComponent implements OnInit {
 
   get calculatedEMI(): number {
     return this.loanApplicationService.calculateEMI(
-      +this.application.amount, 
+      +this.application.amount,
       +this.application.duration
     );
   }
@@ -77,21 +79,21 @@ export class ReviewApplicationComponent implements OnInit {
     return this.termsAccepted && this.creditCheckConsent && !this.isSubmitting;
   }
 
-  async submitApplication(): Promise<void> {
+  async submitApplication(application: LoanApplication, files: { [key: string]: File }): Promise<void> {
     if (!this.canSubmit()) return;
 
     this.isSubmitting = true;
-    
+
     try {
-      // Simulate API call
-      await this.simulateApiSubmission();
-      
-      // Update application status
-      this.loanApplicationService.updateApplication({ status: 'pending' });
-      
-      // Navigate to success page
+      // Convert Observable to Promise and await the response
+      const response = await this.loanApplicationService.submitApplication(application, files).toPromise();
+
+      if (response && response.loanApplication) {
+        this.loanApplicationService.updateApplication(response.loanApplication);
+      }
+
       this.onSubmit.emit();
-      
+
     } catch (error) {
       alert('There was an error submitting your application. Please try again.');
     } finally {
@@ -99,17 +101,16 @@ export class ReviewApplicationComponent implements OnInit {
     }
   }
 
-  private simulateApiSubmission(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        // Simulate 90% success rate
-        if (Math.random() > 0.1) {
-          resolve();
-        } else {
-          reject(new Error('API Error'));
-        }
-      }, 2000);
-    });
+  onFileSelected(event: Event, key: string): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFiles[key] = input.files[0];
+      // Optionally update application documents with File object
+      this.application.documents = {
+        ...this.application.documents,
+        [key]: input.files[0]
+      };
+    }
   }
 
   goBack(): void {
