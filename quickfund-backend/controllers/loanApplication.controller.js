@@ -1,5 +1,5 @@
 // controllers/loanApplication.controller.js
-import LoanApplication from "../models/LoanApplication";
+import LoanApplication from '../models/LoanApplication.js';
 
 export const createLoanApplication = async (req, res) => {
   try {
