@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { map, Observable, forkJoin } from "rxjs";
 import { User } from "../modals/user";
+import { AuthService } from "./auth.service";
 
 export interface LoanWithRepayments {
   id: string;
@@ -10,7 +11,7 @@ export interface LoanWithRepayments {
   purpose: string;
   duration: number;
   status: string;
-   appliedDate?: string; 
+  appliedDate?: string;
   repaymentHistory: any[];
 }
 
@@ -20,17 +21,14 @@ export interface LoanWithRepayments {
 export class UserService {
   private apiUrl = "http://localhost:5000";
 
-  private currentUserId: string = localStorage.getItem("loggedInUserId") || "";
+  private currentUserId: string;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private authService: AuthService) {
+    this.currentUserId = this.authService.getCurrentUserId();
+  }
 
   getCurrentUserId(): string {
     return this.currentUserId;
-  }
-
-  setCurrentUserId(userId: string): void {
-    this.currentUserId = userId;
-    localStorage.setItem("loggedInUserId", userId);
   }
 
   updatePassword(
@@ -43,11 +41,9 @@ export class UserService {
     );
   }
 
-
   getDashboard(userId: string) {
-  return this.http.get<any>(`${this.apiUrl}/api/users/${userId}/dashboard`);
-}
-
+    return this.http.get<any>(`${this.apiUrl}/api/users/${userId}/dashboard`);
+  }
 
   getUser(userId: string): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/api/users/${userId}`);
@@ -66,11 +62,13 @@ export class UserService {
   }
 
   getRepaymentsByLoanIds(loanIds: number[]): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/api/repayments`).pipe(
-      map((repayments) =>
-        repayments.filter((r) => loanIds.includes(Number(r.loanId)))
-      )
-    );
+    return this.http
+      .get<any[]>(`${this.apiUrl}/api/repayments`)
+      .pipe(
+        map((repayments) =>
+          repayments.filter((r) => loanIds.includes(Number(r.loanId)))
+        )
+      );
   }
 
   getCurrentUserLoansWithRepayments(): Observable<LoanWithRepayments[]> {

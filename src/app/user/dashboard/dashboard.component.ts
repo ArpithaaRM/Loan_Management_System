@@ -4,6 +4,7 @@ import { RouterModule } from "@angular/router";
 import { HttpClientModule } from "@angular/common/http";
 import { UserService } from "../../services/user.service";
 import { isPlatformBrowser } from "@angular/common";
+import { AuthService } from "../../services/auth.service";
 
 @Component({
   selector: "app-dashboard",
@@ -22,13 +23,13 @@ export class DashboardComponent implements OnInit {
   outstandingBalance = 0;
 
   constructor(
-    private userService: UserService,
+    private userService: UserService, private authService: AuthService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
   if (isPlatformBrowser(this.platformId)) {
-    const userId = localStorage.getItem("loggedInUserId");
+    const userId = this.authService.getCurrentUserId();
     if (userId) {
       this.fetchDashboard(userId);
     }
