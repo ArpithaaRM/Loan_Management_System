@@ -341,7 +341,7 @@
         <div class="row g-3 mb-4" *ngIf="currentReport.metrics">
           <div class="col-md-3" *ngFor="let metric of currentReport.metrics">
             <div class="text-center p-3 rounded-3" [ngClass]="'bg-' + currentReport.color + '-subtle'">
-              <div class="fw-bold fs-4 mb-1" [ngClass]="'text-' + currentReport.color">{{ metric.value }}</div>
+              <div class="fw-bold fs-4 mb-1" [ngClass]="'text-' + currentReport.color">{{ formatAmountINR(metric.value) }}</div>
               <div class="small text-muted">{{ metric.label }}</div>
             </div>
           </div>
@@ -355,7 +355,7 @@
               <div class="col-md-6" *ngFor="let item of currentReport.chartData">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <span class="small">{{ item.label }}</span>
-                  <span class="fw-semibold">{{ item.value }}</span>
+                  <span class="fw-semibold">{{ formatAmountINR(item.value) }}</span>
                 </div>
                 <div class="progress" style="height: 8px;">
                   <div class="progress-bar" 
@@ -364,7 +364,7 @@
                 </div>
                 <div class="d-flex justify-content-between text-muted small mt-1">
                   <span>{{ item.count }}</span>
-                  <span>{{ item.amount }}</span>
+                  <span>{{ formatAmountINR(item.amount) }}</span>
                 </div>
               </div>
             </div>
@@ -383,7 +383,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let row of currentReport.tableData">
-                  <td *ngFor="let cell of row" [ngClass]="cell.class">{{ cell.value }}</td>
+                  <td *ngFor="let cell of row" [ngClass]="cell.class">{{ formatAmountINR(cell.value) }}</td>
                 </tr>
               </tbody>
             </table>

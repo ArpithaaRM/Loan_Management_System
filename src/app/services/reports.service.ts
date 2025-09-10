@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import * as Papa from 'papaparse';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   RepaymentTransaction,
   ReportData
@@ -13,8 +16,6 @@ export class ReportsService {
   private baseUrl = 'http://localhost:5000';
 
   constructor(private http: HttpClient) { }
-
-  // Removed static analytics endpoints (kpiMetrics, loanPortfolio, etc.) in favor of live computation
 
   // Filtered Repayment History - now calls backend API
   getFilteredRepaymentHistory(timeFilter: string, customerFilter: string): Observable<RepaymentTransaction[]> {
@@ -53,16 +54,25 @@ export class ReportsService {
     }
   }
 
+  // Format amount in INR for export
+  private formatAmountINR(amount: number): string {
+    try {
+      return `₹${(amount ?? 0).toLocaleString('en-IN')}`;
+    } catch {
+      return `₹${amount}`;
+    }
+  }
+
   // Export data
   exportCSV(data: RepaymentTransaction[], filename: string): void {
-    const headers = ['Date', 'Customer', 'Loan ID', 'Amount', 'Status'];
+    const headers = ['Date', 'Customer', 'Loan ID', 'Amount (INR)', 'Status'];
     const csvContent = [
       headers.join(','),
       ...data.map(row => [
         this.formatDateForExport(row.date),
         row.customer,
         row.loanId,
-        row.amount,
+        this.formatAmountINR(row.amount),
         row.status
       ].join(','))
     ].join('\n');
@@ -79,8 +89,7 @@ export class ReportsService {
   }
 
   exportPDF(data: RepaymentTransaction[], filename: string): void {
-    // Create a proper PDF using jsPDF
-    import('jspdf').then(({ jsPDF }) => {
+    try {
       const doc = new jsPDF();
       
       // Add title
@@ -91,55 +100,205 @@ export class ReportsService {
       doc.setFontSize(12);
       doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 30);
       
-      // Add table headers
-      doc.setFontSize(10);
-      doc.text('Date', 20, 50);
-      doc.text('Customer', 50, 50);
-      doc.text('Loan ID', 100, 50);
-      doc.text('Amount', 140, 50);
-      doc.text('Status', 180, 50);
+      // Prepare data for AutoTable
+      const headers = ['Date', 'Customer', 'Loan ID', 'Amount (INR)', 'Status'];
+      const rows = data.map(row => [
+        this.formatDateForExport(row.date),
+        row.customer,
+        row.loanId,
+        this.formatAmountINR(row.amount),
+        row.status
+      ]);
       
-      // Add horizontal line
-      doc.line(20, 55, 190, 55);
-      
-      // Add data rows
-      let yPosition = 65;
-      data.forEach((row, index) => {
-        if (yPosition > 280) { // Start new page if needed
-          doc.addPage();
-          yPosition = 20;
-        }
-        
-        doc.text(this.formatDateForExport(row.date), 20, yPosition);
-        doc.text(row.customer, 50, yPosition);
-        doc.text(row.loanId, 100, yPosition);
-        doc.text(`$${row.amount.toLocaleString()}`, 140, yPosition);
-        doc.text(row.status, 180, yPosition);
-        
-        yPosition += 10;
+      // Add table using AutoTable
+      autoTable(doc as any, {
+        head: [headers],
+        body: rows,
+        startY: 50,
+        styles: { fontSize: 10 },
+        headStyles: { fillColor: [66, 139, 202] }
       });
       
       // Save the PDF
       doc.save(filename.replace('.html', '.pdf'));
-    }).catch(() => {
-      // Fallback to simple text file if jsPDF is not available
-      const textContent = [
-        'Repayment History Report',
-        `Generated on: ${new Date().toLocaleDateString()}`,
-        '',
-        'Date\tCustomer\tLoan ID\tAmount\tStatus',
-        ...data.map(row => `${this.formatDateForExport(row.date)}\t${row.customer}\t${row.loanId}\t$${row.amount.toLocaleString()}\t${row.status}`)
-      ].join('\n');
-      
-      const blob = new Blob([textContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Unable to download the PDF. Please try again.');
+    }
+  }
+
+  // Simplified report export methods
+  exportReportAsCSV(reportData: any, filename: string): void {
+    const csvData = [];
+    
+    // Add report header
+    csvData.push([reportData.title]);
+    csvData.push([reportData.subtitle]);
+    csvData.push([`Generated: ${reportData.generatedDate} ${reportData.generatedTime}`]);
+    csvData.push([]); // Empty row
+    
+    // Add metrics
+    if (reportData.metrics && reportData.metrics.length > 0) {
+      csvData.push(['Key Metrics']);
+      csvData.push(['Metric', 'Value']);
+      reportData.metrics.forEach((metric: any) => {
+        csvData.push([metric.label, metric.value]);
+      });
+      csvData.push([]); // Empty row
+    }
+    
+    // Add chart data
+    if (reportData.chartData && reportData.chartData.length > 0) {
+      csvData.push([reportData.chartTitle || 'Chart Data']);
+      csvData.push(['Label', 'Value', 'Percentage', 'Count', 'Amount (INR)']);
+      reportData.chartData.forEach((item: any) => {
+        csvData.push([
+          item.label,
+          item.value,
+          `${item.percentage}%`,
+          item.count,
+          typeof item.amount === 'number' ? this.formatAmountINR(item.amount) : item.amount
+        ]);
+      });
+      csvData.push([]); // Empty row
+    }
+    
+    // Add table data
+    if (reportData.tableData && reportData.tableData.length > 0) {
+      csvData.push([reportData.tableTitle || 'Table Data']);
+      if (reportData.tableHeaders && reportData.tableHeaders.length > 0) {
+        csvData.push(reportData.tableHeaders);
+      }
+      reportData.tableData.forEach((row: any[]) => {
+        csvData.push(row.map((cell: any) => cell.value));
+      });
+      csvData.push([]); // Empty row
+    }
+    
+    // Add insights
+    if (reportData.insights && reportData.insights.length > 0) {
+      csvData.push(['Key Insights']);
+      reportData.insights.forEach((insight: string, index: number) => {
+        csvData.push([`${index + 1}`, insight]);
+      });
+    }
+    
+    // Generate CSV using PapaParse
+    const csv = Papa.unparse(csvData);
+    
+    // Create and download file
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
-    link.href = url;
-      link.download = filename.replace('.html', '.txt');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    });
+  }
+
+  exportReportAsPDF(reportData: any, filename: string): void {
+    try {
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.text(reportData.title, 20, 20);
+      
+      // Add subtitle
+      doc.setFontSize(14);
+      doc.text(reportData.subtitle, 20, 30);
+      
+      // Add generation date
+      doc.setFontSize(10);
+      doc.text(`Generated: ${reportData.generatedDate} ${reportData.generatedTime}`, 20, 40);
+      
+      let yPosition = 60;
+      
+      // Add metrics section
+      if (reportData.metrics && reportData.metrics.length > 0) {
+        doc.setFontSize(16);
+        doc.text('Key Metrics', 20, yPosition);
+        yPosition += 15;
+        
+        const metricsData = reportData.metrics.map((metric: any) => [metric.label, metric.value]);
+        autoTable(doc as any, {
+          head: [['Metric', 'Value']],
+          body: metricsData,
+          startY: yPosition,
+          styles: { fontSize: 10 },
+          headStyles: { fillColor: [66, 139, 202] }
+        });
+        yPosition = (doc as any).lastAutoTable.finalY + 20;
+      }
+      
+      // Add chart data section
+      if (reportData.chartData && reportData.chartData.length > 0) {
+        doc.setFontSize(16);
+        doc.text(reportData.chartTitle || 'Chart Data', 20, yPosition);
+        yPosition += 15;
+        
+        const chartData = reportData.chartData.map((item: any) => [
+          item.label, 
+          item.value, 
+          `${item.percentage}%`, 
+          item.count, 
+          typeof item.amount === 'number' ? this.formatAmountINR(item.amount) : item.amount
+        ]);
+        autoTable(doc as any, {
+          head: [['Label', 'Value', 'Percentage', 'Count', 'Amount']],
+          body: chartData,
+          startY: yPosition,
+          styles: { fontSize: 10 },
+          headStyles: { fillColor: [66, 139, 202] }
+        });
+        yPosition = (doc as any).lastAutoTable.finalY + 20;
+      }
+      
+      // Add table data section
+      if (reportData.tableData && reportData.tableData.length > 0) {
+        doc.setFontSize(16);
+        doc.text(reportData.tableTitle || 'Table Data', 20, yPosition);
+        yPosition += 15;
+        
+        const tableData = reportData.tableData.map((row: any[]) => 
+          row.map((cell: any) => cell.value)
+        );
+        autoTable(doc as any, {
+          head: reportData.tableHeaders ? [reportData.tableHeaders] : undefined,
+          body: tableData,
+          startY: yPosition,
+          styles: { fontSize: 9 },
+          headStyles: { fillColor: [66, 139, 202] }
+        });
+        yPosition = (doc as any).lastAutoTable.finalY + 20;
+      }
+      
+      // Add insights section
+      if (reportData.insights && reportData.insights.length > 0) {
+        doc.setFontSize(16);
+        doc.text('Key Insights', 20, yPosition);
+        yPosition += 15;
+        
+        const insightsData = reportData.insights.map((insight: string, index: number) => 
+          [`${index + 1}`, insight]
+        );
+        autoTable(doc as any, {
+          head: [['#', 'Insight']],
+          body: insightsData,
+          startY: yPosition,
+          styles: { fontSize: 10 },
+          headStyles: { fillColor: [66, 139, 202] }
+        });
+      }
+      
+      // Save the PDF
+      doc.save(filename);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Unable to download the PDF. Please try again.');
+    }
   }
 }

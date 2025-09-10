@@ -23,13 +23,25 @@ export class ReportsComponent implements OnInit {
     this.loadData();
   }
 
+    // Component properties - will be populated by service
+    kpiMetrics: KPIMetric[] = [];
+    repaymentHistory: RepaymentTransaction[] = [];
+  
+    // Filter states
+    selectedTimeFilter = 'All Time';
+    selectedCustomerFilter = 'All Customers';
+  
+    // Dynamic filters - will be populated from service
+    timeFilters = ['All Time', 'Last 30 Days', 'Last 90 Days', 'This Year', 'Last Year'];
+    customerFilters: string[] = ['All Customers'];
+
   loadData() {
     // Initialize KPI metrics locally (values updated after loading repayment history)
     this.kpiMetrics = [
-      { id: 1, title: 'Total Repayments', value: '$0', subtitle: '0 transactions', icon: 'bi bi-currency-dollar', color: 'primary' },
+      { id: 1, title: 'Total Repayments', value: '₹0', subtitle: '0 transactions', icon: 'bi bi-currency-rupee', color: 'primary' },
       { id: 2, title: 'Unique Customers', value: '0', subtitle: 'active repayers', icon: 'bi bi-people', color: 'info' },
-      { id: 3, title: 'Average Repayment', value: '$0', subtitle: 'per transaction', icon: 'bi bi-graph-up', color: 'warning' },
-      { id: 4, title: 'This Month', value: '$0', subtitle: 'this month total', icon: 'bi bi-calendar', color: 'success' },
+      { id: 3, title: 'Average Repayment', value: '₹0', subtitle: 'per transaction', icon: 'bi bi-graph-up', color: 'warning' },
+      { id: 4, title: 'This Month', value: '₹0', subtitle: 'this month total', icon: 'bi bi-calendar', color: 'success' },
     ];
 
     // Load repayment history with initial filters
@@ -63,31 +75,6 @@ export class ReportsComponent implements OnInit {
     });
   }
 
-  // Component properties - will be populated by service
-  kpiMetrics: KPIMetric[] = [];
-  repaymentHistory: RepaymentTransaction[] = [];
-
-  // Filter states
-  selectedTimeFilter = 'All Time';
-  selectedCustomerFilter = 'All Customers';
-
-  // Dynamic filters - will be populated from service
-  timeFilters = ['All Time', 'Last 30 Days', 'Last 90 Days', 'This Year', 'Last Year'];
-  customerFilters: string[] = ['All Customers'];
-
-  // Modal state
-  currentReport: ReportData = {
-    id: 0,
-    title: '',
-    subtitle: '',
-    icon: '',
-    color: 'primary',
-    metrics: [],
-    chartData: [],
-    tableData: [],
-    tableHeaders: [],
-    insights: []
-  };
 
   // Methods
   exportCSV() {
@@ -103,7 +90,19 @@ export class ReportsComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return `$${amount.toLocaleString()}`;
+    return `₹${amount.toLocaleString('en-IN')}`;
+  }
+
+  // Generic formatter for values that may already be strings
+  formatAmountINR(value: any): string {
+    if (typeof value === 'number') {
+      return `₹${value.toLocaleString('en-IN')}`;
+    }
+    if (typeof value === 'string') {
+      // replace leading $ with ₹ if present
+      return value.replace(/^\$/,'₹');
+    }
+    return value;
   }
 
   formatDate(dateString: string): string {
@@ -156,13 +155,13 @@ export class ReportsComponent implements OnInit {
     const metrics = this.getTotalMetrics();
     
     if (this.kpiMetrics.length >= 4) {
-      this.kpiMetrics[0].value = `$${metrics.totalRepayments.toLocaleString()}`;
+      this.kpiMetrics[0].value = `₹${metrics.totalRepayments.toLocaleString('en-IN')}`;
       this.kpiMetrics[0].subtitle = `${this.getFilteredRepaymentHistory().length} transactions`;
       
       this.kpiMetrics[1].value = metrics.uniqueCustomers.toString();
       this.kpiMetrics[1].subtitle = 'active repayers';
       
-      this.kpiMetrics[2].value = `$${metrics.averageRepayment.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+      this.kpiMetrics[2].value = `₹${metrics.averageRepayment.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
       this.kpiMetrics[2].subtitle = 'per transaction';
       
       // Calculate this month's estimated monthly based on current month data
@@ -173,10 +172,10 @@ export class ReportsComponent implements OnInit {
           return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
         });
         const thisMonthTotal = currentMonthData.reduce((sum, item) => sum + item.amount, 0);
-        this.kpiMetrics[3].value = `$${thisMonthTotal.toLocaleString()}`;
+        this.kpiMetrics[3].value = `₹${thisMonthTotal.toLocaleString('en-IN')}`;
         this.kpiMetrics[3].subtitle = 'this month total';
       } else {
-        this.kpiMetrics[3].value = '$0';
+        this.kpiMetrics[3].value = '₹0';
         this.kpiMetrics[3].subtitle = 'this month total';
       }
     }
@@ -198,6 +197,19 @@ export class ReportsComponent implements OnInit {
       }
     });
   }
+   // Modal state
+   currentReport: ReportData = {
+    id: 0,
+    title: '',
+    subtitle: '',
+    icon: '',
+    color: 'primary',
+    metrics: [],
+    chartData: [],
+    tableData: [],
+    tableHeaders: [],
+    insights: []
+  };
 
   // Show specific analytics report with beautiful modal
   showReport(reportType: string) {
@@ -226,7 +238,7 @@ export class ReportsComponent implements OnInit {
     });
   }
 
-  // Export report functionality
+  // Simplified export report functionality
   exportReport() {
     if (!this.currentReport) {
       console.warn('No report data available for export');
@@ -275,187 +287,15 @@ export class ReportsComponent implements OnInit {
     return exportData;
   }
 
-  // Export report as CSV
+  // Simplified export methods using service
   exportReportAsCSV(reportData: any) {
-    let csvContent = '';
-    
-    // Add header
-    csvContent += `"${reportData.title}"\n`;
-    csvContent += `"${reportData.subtitle}"\n`;
-    csvContent += `"Generated: ${reportData.generatedDate} ${reportData.generatedTime}"\n\n`;
-    
-    // Add metrics
-    if (reportData.metrics.length > 0) {
-      csvContent += '"Key Metrics"\n';
-      csvContent += '"Metric","Value"\n';
-      reportData.metrics.forEach((metric: any) => {
-        csvContent += `"${metric.label}","${metric.value}"\n`;
-      });
-      csvContent += '\n';
-    }
-    
-    // Add chart data
-    if (reportData.chartData.length > 0) {
-      csvContent += `"${reportData.chartTitle || 'Chart Data'}"\n`;
-      csvContent += '"Label","Value","Percentage","Count","Amount"\n';
-      reportData.chartData.forEach((item: any) => {
-        csvContent += `"${item.label}","${item.value}","${item.percentage}%","${item.count}","${item.amount}"\n`;
-      });
-      csvContent += '\n';
-    }
-    
-    // Add table data
-    if (reportData.tableData.length > 0) {
-      csvContent += `"${reportData.tableTitle || 'Table Data'}"\n`;
-      if (reportData.tableHeaders.length > 0) {
-        csvContent += reportData.tableHeaders.map((header: string) => `"${header}"`).join(',') + '\n';
-      }
-      reportData.tableData.forEach((row: any[]) => {
-        const csvRow = row.map((cell: any) => `"${cell.value}"`).join(',');
-        csvContent += csvRow + '\n';
-      });
-      csvContent += '\n';
-    }
-    
-    // Add insights
-    if (reportData.insights.length > 0) {
-      csvContent += '"Key Insights"\n';
-      reportData.insights.forEach((insight: string, index: number) => {
-        csvContent += `"${index + 1}","${insight}"\n`;
-      });
-    }
-    
-    // Create and download CSV file
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const filename = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
+    this.reportsService.exportReportAsCSV(reportData, filename);
   }
 
-  // Export report as PDF using jsPDF
   exportReportAsPDF(reportData: any) {
-    import('jspdf').then(({ jsPDF }) => {
-      const doc = new jsPDF();
-      
-      // Add title
-      doc.setFontSize(20);
-      doc.text(reportData.title, 20, 20);
-      
-      // Add subtitle
-      doc.setFontSize(14);
-      doc.text(reportData.subtitle, 20, 30);
-      
-      // Add generation date
-      doc.setFontSize(10);
-      doc.text(`Generated: ${reportData.generatedDate} ${reportData.generatedTime}`, 20, 40);
-      
-      let yPosition = 60;
-      
-      // Add metrics
-      if (reportData.metrics && reportData.metrics.length > 0) {
-        doc.setFontSize(16);
-        doc.text('Key Metrics', 20, yPosition);
-        yPosition += 15;
-        
-        doc.setFontSize(10);
-        reportData.metrics.forEach((metric: any) => {
-          doc.text(`${metric.label}: ${metric.value}`, 20, yPosition);
-          yPosition += 10;
-        });
-        yPosition += 10;
-      }
-      
-      // Add chart data
-      if (reportData.chartData && reportData.chartData.length > 0) {
-        doc.setFontSize(16);
-        doc.text(reportData.chartTitle || 'Chart Data', 20, yPosition);
-        yPosition += 15;
-        
-        doc.setFontSize(10);
-        reportData.chartData.forEach((item: any) => {
-          doc.text(`${item.label}: ${item.value} (${item.percentage}%)`, 20, yPosition);
-          yPosition += 10;
-        });
-        yPosition += 10;
-      }
-      
-      // Add table data
-      if (reportData.tableData && reportData.tableData.length > 0) {
-        doc.setFontSize(16);
-        doc.text(reportData.tableTitle || 'Table Data', 20, yPosition);
-        yPosition += 15;
-        
-        // Add table headers
-        if (reportData.tableHeaders && reportData.tableHeaders.length > 0) {
-          doc.setFontSize(10);
-          const headerText = reportData.tableHeaders.join(' | ');
-          doc.text(headerText, 20, yPosition);
-          yPosition += 10;
-          doc.line(20, yPosition, 190, yPosition);
-          yPosition += 5;
-        }
-        
-        // Add table rows
-        doc.setFontSize(9);
-        reportData.tableData.forEach((row: any[]) => {
-          if (yPosition > 280) { // Start new page if needed
-            doc.addPage();
-            yPosition = 20;
-          }
-          const rowText = row.map((cell: any) => cell.value).join(' | ');
-          doc.text(rowText, 20, yPosition);
-          yPosition += 8;
-        });
-        yPosition += 10;
-      }
-      
-      // Add insights
-      if (reportData.insights && reportData.insights.length > 0) {
-        doc.setFontSize(16);
-        doc.text('Key Insights', 20, yPosition);
-        yPosition += 15;
-        
-        doc.setFontSize(10);
-        reportData.insights.forEach((insight: string) => {
-          if (yPosition > 280) { // Start new page if needed
-            doc.addPage();
-            yPosition = 20;
-          }
-          doc.text(`• ${insight}`, 20, yPosition);
-          yPosition += 10;
-        });
-      }
-      
-      // Save the PDF
-      const filename = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
-      doc.save(filename);
-    }).catch(() => {
-      // Fallback to text file if jsPDF is not available
-      const textContent = [
-        reportData.title,
-        reportData.subtitle,
-        `Generated: ${reportData.generatedDate} ${reportData.generatedTime}`,
-        '',
-        ...(reportData.metrics || []).map((m: any) => `${m.label}: ${m.value}`),
-        '',
-        ...(reportData.insights || []).map((i: string) => `• ${i}`)
-      ].join('\n');
-      
-      const blob = new Blob([textContent], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    });
+    const filename = `${reportData.title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+    this.reportsService.exportReportAsPDF(reportData, filename);
   }
 
 }
