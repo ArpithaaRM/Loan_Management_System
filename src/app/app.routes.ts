@@ -14,11 +14,17 @@ export const routes: Routes = [
     path: 'user',
     loadChildren: () =>
       import('./user/user.module').then(m => m.UserModule),
+    canActivate: [authGuard],
+    data: { expectedRole: 'user' }
+
   },
   {
     path: 'admin',
     loadChildren: () =>
       import('./admin/admin.module').then(m => m.AdminModule),
+    canActivate: [authGuard],
+    data: { expectedRole: 'admin' }
+  
   },
 
   { path: '**', component: NotFoundComponent }
