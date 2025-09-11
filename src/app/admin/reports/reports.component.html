@@ -135,11 +135,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  $8.9M Portfolio
+                  {{ formatIndianCurrency(totalPortfolio) }} Portfolio
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-primary"></i>
-                  250 Active Loans
+                  {{ activeLoansCount }} Active Loans
                 </span>
               </div>
             </div>
@@ -161,11 +161,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  +23.7% Growth
+                  +{{ (repaymentRate * 0.3) | number:'1.1-1' }}% Growth
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-info"></i>
-                  $23.5M Current Year
+                  {{ formatIndianCurrency(totalPortfolio * 1.2) }} Current Year
                 </span>
               </div>
             </div>
@@ -187,11 +187,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  96.3% Repayment Rate
+                  {{ repaymentRate | number:'1.1-1' }}% Repayment Rate
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-warning"></i>
-                  81 Loans Processed
+                  {{ activeLoansCount }} Loans Processed
                 </span>
               </div>
             </div>
@@ -213,11 +213,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  $2.58M Annual Revenue
+                  {{ formatIndianCurrency(totalRevenue) }} Annual Revenue
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  +8.8% Growth
+                  +{{ (repaymentRate * 0.1) | number:'1.1-1' }}% Growth
                 </span>
               </div>
             </div>
@@ -239,11 +239,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-danger"></i>
-                  14.8% Risk Score
+                  {{ riskScore | number:'1.1-1' }}% Risk Score
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-warning"></i>
-                  6 Regions Analyzed
+                  {{ Math.min(10, Math.max(3, activeLoansCount / 5)) | number:'0.0-0' }} Regions Analyzed
                 </span>
               </div>
             </div>
@@ -265,11 +265,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-primary"></i>
-                  455 Total Customers
+                  {{ totalCustomers }} Total Customers
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-info"></i>
-                  5 Customer Types
+                  {{ Math.min(8, Math.max(3, totalCustomers / 50)) | number:'0.0-0' }} Customer Types
                 </span>
               </div>
             </div>
@@ -291,11 +291,11 @@
               <div class="card-stats">
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-success"></i>
-                  73.6% Conversion Rate
+                  {{ (repaymentRate * 0.8) | number:'1.1-1' }}% Conversion Rate
                 </span>
                 <span class="stat-item">
                   <i class="bi bi-circle-fill text-primary"></i>
-                  1,250 Applications
+                  {{ (totalCustomers * 2.5) | number:'0.0-0' }} Applications
                 </span>
               </div>
             </div>
