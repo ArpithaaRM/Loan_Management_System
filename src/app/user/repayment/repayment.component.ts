@@ -17,12 +17,12 @@ export class RepaymentComponent implements OnInit {
   constructor(private repaymentService: RepaymentService, private router: Router, private auth: AuthService) {}
 
   ngOnInit(): void {
-    // Prefer ID from JWT; fallback to /users/profile
-    const candidateId = this.auth.getCurrentUserId();
-
-    if (candidateId) {
-      this.loadUserData(String(candidateId));
+    const userId = this.auth.getCurrentUserId();
+    
+    if (userId) {
+      this.loadUserData(String(userId));
     } else {
+      // Fallback: try to get user from profile endpoint
       this.repaymentService.getMe().subscribe({
         next: (me) => this.loadUserData(String(me.id)),
         error: () => {
@@ -33,44 +33,6 @@ export class RepaymentComponent implements OnInit {
     }
   }
 
-  private getCurrentUserIdFromStorage(): string | null {
-    // Primary: keys set by AuthService
-    const loggedInId = localStorage.getItem('loggedInUserId');
-    if (loggedInId) return String(loggedInId);
-
-    const loggedInUser = localStorage.getItem('loggedInUser');
-    if (loggedInUser) {
-      try {
-        const parsed = JSON.parse(loggedInUser);
-        if (parsed?.id) return String(parsed.id);
-      } catch {}
-    }
-
-    // Backward compatibility: accept older keys used elsewhere
-    const rawId = localStorage.getItem('currentUserId');
-    if (rawId) return String(rawId);
-
-    const stored = localStorage.getItem('currentUser');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (parsed?.userId) return String(parsed.userId);
-        if (parsed?.id) return String(parsed.id);
-        if (parsed?.email || parsed?.name) {
-          const email = parsed.email?.toString().toLowerCase();
-          const name = parsed.name?.toString().toLowerCase();
-          this.repaymentService.getUsers().subscribe(users => {
-            const byEmail = email ? users.find(u => u.email?.toLowerCase() === email) : undefined;
-            const byName = !byEmail && name ? users.find(u => u.name?.toLowerCase() === name) : undefined;
-            const resolved = (byEmail?.id || byName?.id) ? String(byEmail?.id || byName?.id) : null;
-            if (resolved) this.loadUserData(resolved);
-          });
-          return null;
-        }
-      } catch {}
-    }
-    return null;
-  }
 
   form = {
     loanId: '',
@@ -96,7 +58,8 @@ export class RepaymentComponent implements OnInit {
     });
 
     this.repaymentService.getUserLoanSummary(userId).subscribe(({ loans, repayments }) => {
-      this.loans = loans;
+      // Filter to show only Active loans
+      this.loans = loans.filter(loan => loan.status.toLowerCase() === 'active');
       this.repayments = repayments;
       // Reset selection when user changes
       this.form.loanId = '';
@@ -141,7 +104,7 @@ export class RepaymentComponent implements OnInit {
           };
           
           // Refresh data to show the new payment
-          const currentUserId = this.auth.getCurrentUserId() || this.getCurrentUserIdFromStorage();
+          const currentUserId = this.auth.getCurrentUserId();
           if (currentUserId) {
             this.loadUserData(String(currentUserId));
           }
