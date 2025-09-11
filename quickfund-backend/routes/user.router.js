@@ -11,8 +11,8 @@ router.get("/loan-summary", protect, getLoanSummary);
 router.post("/repayment", protect, createRepayment);
 
 // User profile routes (parameterized routes last)
-router.get("/:userId/dashboard", getUserDashboard);
-router.get("/:id", getUser); 
-router.patch("/:id", updateUser);
+router.get("/:userId/dashboard", protect, getUserDashboard);
+router.get("/:id", protect, getUser); 
+router.patch("/:id", protect, updateUser);
 
 export default router;

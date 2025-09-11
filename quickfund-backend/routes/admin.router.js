@@ -1,4 +1,5 @@
 import express from "express";
+import { protect } from "../middleware/auth.middleware.js";
 import {
   getAllUsers,
   getAllLoans,
@@ -12,17 +13,17 @@ import { getReportData, getRepaymentHistory } from "../controllers/report.admin.
 const router = express.Router();
 
 // Admin routes
-router.get("/users", getAllUsers);
-router.get("/loans", getAllLoans);
-router.get("/repayments", getAllRepayments);
-router.get("/users/:userId/details", getUserDetails);
+router.get("/users", protect, getAllUsers);
+router.get("/loans", protect, getAllLoans);
+router.get("/repayments", protect, getAllRepayments);
+router.get("/users/:userId/details", protect, getUserDetails);
 
 // Loan approval/rejection
-router.patch("/loans/:loanId/approve", approveLoan);
+router.patch("/loans/:loanId/approve", protect, approveLoan);
 router.patch("/loans/:loanId/reject", rejectLoan);
 
 // Admin report routes
-router.get("/reports/:reportType", getReportData);
-router.get("/reports/repayments/history", getRepaymentHistory);
+router.get("/reports/:reportType", protect, getReportData);
+router.get("/reports/repayments/history", protect, getRepaymentHistory);
 
 export default router;
