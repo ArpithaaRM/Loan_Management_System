@@ -1,5 +1,7 @@
 import User from "../models/User.js";
 import Loan from "../models/Loan.js";
+import bcrypt from "bcrypt";
+
 
 export const getUserDashboard = async (userId) => {
   const user = await User.findById(userId).select("-password");
@@ -43,4 +45,26 @@ export const getUserById = async (id) => {
 
 export const updateUser = async (id, updates) => {
   return await User.findByIdAndUpdate(id, updates, { new: true });
+};
+
+
+export const updatePassword = async (id, currentPassword, newPassword) => {
+  
+  const user = await User.findById(id);
+  if (!user) {
+    return { success: false, message: "User not found" };
+  }
+
+ const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+  if (!isMatch) {
+    return { success: false, message: "Current password is incorrect" };
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  console.log(hashedPassword)
+  user.password = hashedPassword;
+  await user.save();
+
+  return { success: true };
 };

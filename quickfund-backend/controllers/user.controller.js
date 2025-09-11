@@ -29,3 +29,19 @@ export const updateUser = async (req, res) => {
     res.status(500).json({ message: "Error updating user", error: err.message });
   }
 };
+
+export const updatePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    console.log(currentPassword, newPassword)
+    const result = await userService.updatePassword(req.params.id, currentPassword, newPassword);
+
+    if (!result.success) {
+      return res.status(400).json({ message: result.message });
+    }
+
+    res.json({ message: "Password updated successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Error updating password", error: err.message });
+  }
+};
