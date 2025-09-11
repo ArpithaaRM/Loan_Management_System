@@ -8,7 +8,6 @@ import { User, Loan, Repayment, LoanApplication, UserDetails } from '../modals/a
 })
 export class AdminService {
   private apiUrl = 'http://localhost:5000/api/admin';
-  private emailApiUrl = 'http://localhost:5000/api/email';
 
   constructor(private http: HttpClient) {}
 
@@ -130,7 +129,7 @@ export class AdminService {
     purpose: string;
     loanDue: number;
   }): Observable<any> {
-    return this.http.post(`${this.emailApiUrl}/send`, emailData);
+    return this.http.post(`${this.apiUrl}/send`, emailData);
   }
 
   getLoanApplications(): Observable<LoanApplication[]> {

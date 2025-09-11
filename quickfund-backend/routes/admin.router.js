@@ -9,7 +9,7 @@ import {
   rejectLoan,
 } from "../controllers/admin.controller.js";
 import { getReportData, getRepaymentHistory } from "../controllers/report.admin.controller.js";
-
+import { sendLoanEmail } from '../controllers/emailController.js';
 const router = express.Router();
 
 // Admin routes
@@ -25,5 +25,8 @@ router.patch("/loans/:loanId/reject", rejectLoan);
 // Admin report routes
 router.get("/reports/:reportType", protect, getReportData);
 router.get("/reports/repayments/history", protect, getRepaymentHistory);
+
+//email routes 
+router.post('/send', protect, sendLoanEmail);
 
 export default router;

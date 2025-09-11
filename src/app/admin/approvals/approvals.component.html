@@ -83,143 +83,97 @@
       </div>
 
       <!-- Applications Table -->
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead class="table-light">
-            <tr>
-              <th>Customer</th>
-              <th>Purpose</th>
-              <th>Amount</th>
-              <th>Duration</th>
-              <th>Risk Level</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>Email</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              *ngFor="
-                let app of filteredApplications;
-                trackBy: trackByApplicationId
-              "
-              class="table-row-hover"
+    <!-- Applications Table -->
+<div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+  <table class="table table-hover mb-0">
+    <thead class="table-light sticky-top bg-white">
+      <tr>
+        <th>Customer</th>
+        <th>Purpose</th>
+        <th>Amount</th>
+        <th>Duration</th>
+        <th>Risk Level</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="
+          let app of filteredApplications;
+          trackBy: trackByApplicationId
+        "
+        class="table-row-hover"
+      >
+        <td class="fw-semibold" style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          {{ app.customer }}
+        </td>
+        <td style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          {{ app.purpose }}
+        </td>
+        <td class="fw-semibold" style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          ₹{{ app.amount | number : "1.0-0" }}
+        </td>
+        <td style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          {{ app.duration }} months
+        </td>
+        <td style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          <span class="fw-semibold" [ngClass]="getRiskLevelClass(app.riskLevel)">
+            {{ app.riskLevel }}
+          </span>
+        </td>
+        <td style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          <span class="badge" [ngClass]="getStatusClass(app.status)">
+            {{ app.status | titlecase }}
+          </span>
+        </td>
+        <td style="cursor: pointer" (click)="navigateToUserDetails(app.userId)">
+          {{ app.date }}
+        </td>
+        <td>
+          <button
+            class="btn btn-sm"
+            [ngClass]="app.status === 'active' ? 'btn-outline-primary' : 'btn-outline-secondary'"
+            (click)="sendEmail(app, $event)"
+            type="button"
+            title="Send Loan Due Email"
+          >
+            <i class="fas fa-envelope"></i>
+          </button>
+        </td>
+        <td>
+          <div class="btn-group" role="group" *ngIf="app.status === 'pending'">
+            <button
+              class="btn btn-sm btn-success"
+              (click)="approveApplication(app.id, $event)"
+              type="button"
+              title="Approve"
             >
-              <!-- Make only specific cells clickable for navigation, not the entire row -->
-              <td
-                class="fw-semibold"
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                {{ app.customer }}
-              </td>
-              <td
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                {{ app.purpose }}
-              </td>
-              <td
-                class="fw-semibold"
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                ₹{{ app.amount | number : "1.0-0" }}
-              </td>
-              <td
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                {{ app.duration }} months
-              </td>
-              <td
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                <span
-                  class="fw-semibold"
-                  [ngClass]="getRiskLevelClass(app.riskLevel)"
-                >
-                  {{ app.riskLevel }}
-                </span>
-              </td>
-              <td
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                <span class="badge" [ngClass]="getStatusClass(app.status)">
-                  {{ app.status | titlecase }}
-                </span>
-              </td>
-              <td
-                style="cursor: pointer"
-                (click)="navigateToUserDetails(app.userId)"
-              >
-                {{ app.date }}
-              </td>
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button
+              class="btn btn-sm btn-danger"
+              (click)="rejectApplication(app.id, $event)"
+              type="button"
+              title="Reject"
+            >
+              <i class="fas fa-times"></i> Reject
+            </button>
+          </div>
+          <span *ngIf="app.status !== 'pending'" class="text-muted">
+            <i class="fas fa-check-circle" *ngIf="app.status === 'approved'"></i>
+            <i class="fas fa-times-circle" *ngIf="app.status === 'rejected'"></i>
+            <i class="fas fa-file-contract" *ngIf="app.status === 'active'"></i>
+            {{ app.status | titlecase }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-              <!-- Email button cell - NO click handler for navigation -->
-              <td>
-                <button
-                  class="btn btn-sm"
-                  [ngClass]="
-                    app.status === 'active'
-                      ? 'btn-outline-primary'
-                      : 'btn-outline-secondary'
-                  "
-                  (click)="sendEmail(app, $event)"
-                  type="button"
-                  title="Send Loan Due Email"
-                >
-                  <i class="fas fa-envelope"></i>
-                </button>
-              </td>
-
-              <!-- Actions cell - NO click handler for navigation -->
-              <td>
-                <div
-                  class="btn-group"
-                  role="group"
-                  *ngIf="app.status === 'pending'"
-                >
-                  <button
-                    class="btn btn-sm btn-success"
-                    (click)="approveApplication(app.id, $event)"
-                    type="button"
-                    title="Approve"
-                  >
-                    <i class="fas fa-check"></i> Approve
-                  </button>
-                  <button
-                    class="btn btn-sm btn-danger"
-                    (click)="rejectApplication(app.id, $event)"
-                    type="button"
-                    title="Reject"
-                  >
-                    <i class="fas fa-times"></i> Reject
-                  </button>
-                </div>
-                <span *ngIf="app.status !== 'pending'" class="text-muted">
-                  <i
-                    class="fas fa-check-circle"
-                    *ngIf="app.status === 'approved'"
-                  ></i>
-                  <i
-                    class="fas fa-times-circle"
-                    *ngIf="app.status === 'rejected'"
-                  ></i>
-                  <i
-                    class="fas fa-file-contract"
-                    *ngIf="app.status === 'active'"
-                  ></i>
-                  {{ app.status | titlecase }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
 
       <!-- No Results Message -->
       <div *ngIf="filteredApplications.length === 0" class="text-center py-5">

@@ -1,10 +1,11 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Inject, PLATFORM_ID } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { UserService, LoanWithRepayments } from "../../services/user.service";
 import { Router } from "@angular/router";
-import { User } from "../../modals/user";
+import { isPlatformBrowser } from "@angular/common";
+import { AuthService } from "../../services/auth.service";
 
 @Component({
   selector: "app-loan-history",
@@ -14,6 +15,7 @@ import { User } from "../../modals/user";
   styleUrls: ["./loan-history.component.css"],
 })
 export class LoanHistoryComponent implements OnInit {
+  user: any;
   loans: LoanWithRepayments[] = [];
   filteredLoans: LoanWithRepayments[] = [];
   searchTerm: string = "";
@@ -23,37 +25,53 @@ export class LoanHistoryComponent implements OnInit {
   currentUserId: string = "";
   currentUserName: string = "";
 
-  constructor(private userService: UserService, private router: Router) {}
+  constructor(
+    private userService: UserService, 
+    private authService: AuthService,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   ngOnInit(): void {
-    this.currentUserId = this.userService.getCurrentUserId();
-    if (this.currentUserId) {
-      this.userService.getUser(this.currentUserId).subscribe({
-        next: (user: User) => {
-          this.currentUserName = user.name;
-        },
-        error: (err) => {
-          console.error("Error fetching user:", err);
-        },
-      });
+    if (isPlatformBrowser(this.platformId)) {
+      const userId = this.authService.getCurrentUserId();
+      if (userId) {
+        this.currentUserId = userId;
+        this.fetchDashboard(userId);
+      }
     }
-    this.loadLoans();
   }
 
-  loadLoans(): void {
-    this.loading = true;
-    this.userService.getCurrentUserLoansWithRepayments().subscribe({
-      next: (data) => {
-        this.loans = data;
-        this.filteredLoans = data;
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error("Error loading loans:", error);
-        this.loading = false;
-      },
-    });
-  }
+  fetchDashboard(userId: string): void {
+  this.loading = true;
+  this.userService.getDashboard(userId).subscribe({
+    next: (data) => {
+     
+
+      this.user = data.user;
+      this.currentUserName = data.user?.name || "";
+
+      // Map loans to match LoanWithRepayments structure
+      this.loans = (data.loans || []).map((loan: any) => ({
+        id: loan._id,
+        userId: loan.userId,
+        amount: loan.amount,
+        purpose: loan.purpose,
+        duration: loan.duration,
+        status: loan.status,
+        appliedDate: loan.appliedDate || '', // optional
+        repaymentHistory: loan.repayments || []  // map repayments correctly
+      }));
+
+      this.filteredLoans = [...this.loans];
+      this.loading = false;
+    },
+    error: (err) => {
+      console.error("Failed to fetch dashboard:", err);
+      this.loading = false;
+    },
+  });
+}
 
   filterLoans(): void {
     this.filteredLoans = this.loans.filter((loan) => {
@@ -76,10 +94,18 @@ export class LoanHistoryComponent implements OnInit {
   }
 
   getTotalRepaid(loan: LoanWithRepayments): number {
-    return loan.repaymentHistory.reduce(
-      (total, payment) => total + payment.amount,
+    if (!loan.repaymentHistory || loan.repaymentHistory.length === 0) {
+      console.log(`Loan ${loan.id} has no repayments`);
+      return 0;
+    }
+    
+    const total = loan.repaymentHistory.reduce(
+      (total, payment) => total + (payment.amount || 0),
       0
     );
+    
+    console.log(`Loan ${loan.id} total repaid: ${total}`);
+    return total;
   }
 
   toggleDetails(loanId: string): void {
@@ -104,11 +130,31 @@ export class LoanHistoryComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
+    if (!dateString) {
+      return 'N/A';
+    }
     const date = new Date(dateString);
     return date.toLocaleDateString("en-IN", {
       year: "numeric",
       month: "short",
       day: "numeric",
     });
+  }
+
+  // Debug method to check repayment data in template
+  hasRepayments(loan: LoanWithRepayments): boolean {
+    const hasData = loan.repaymentHistory && loan.repaymentHistory.length > 0;
+    console.log(`Template check for loan ${loan.id}: hasRepayments = ${hasData}`, loan.repaymentHistory);
+    return hasData;
+  }
+
+  // Debug method for currency formatting
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
   }
 }

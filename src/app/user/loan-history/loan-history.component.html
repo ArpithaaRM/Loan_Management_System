@@ -72,7 +72,7 @@
               </span>
             </div>
             <div class="text-muted small mb-1">{{ loan.purpose }}</div>
-            <div class="fw-semibold text-primary">${{ loan.amount | number : "1.0-0" }}</div>
+            <div class="fw-semibold text-primary">₹{{ loan.amount | number : "1.0-0" }}</div>
             <div class="text-muted font-sm-2">{{ formatDate("2024-01-15") }}</div>
           </div>
           <button class="btn btn-outline-primary btn-sm rounded-circle ms-2 btn-icon">
@@ -112,7 +112,7 @@
               </div>
               <div class="bg-success bg-opacity-10 rounded p-2 text-center">
                 <small class="text-muted">Total Repaid</small>
-                <div class="text-success fw-bold">${{ getTotalRepaid(loan) | number : "1.0-0" }}</div>
+                <div class="text-success fw-bold">₹{{ getTotalRepaid(loan) | number : "1.0-0" }}</div>
               </div>
             </div>
             <ng-template #noPaymentsMobile>
@@ -144,7 +144,7 @@
               <tr class="border-bottom">
                 <td class="px-4 py-3 fw-medium text-dark">{{ loan.id }}</td>
                 <td class="py-3">{{ loan.purpose }}</td>
-                <td class="py-3 fw-medium">${{ loan.amount | number : "1.0-0" }}</td>
+                <td class="py-3 fw-medium">₹{{ loan.amount | number : "1.0-0" }}</td>
                 <td class="py-3">
                   <span
                     class="badge rounded-pill px-3 py-1"
@@ -201,13 +201,13 @@
                                    class="d-flex justify-content-between align-items-center py-2"
                                    [class.border-bottom]="!last">
                                 <span class="text-muted small">{{ formatDate(payment.date) }}</span>
-                                <span class="text-success fw-semibold">${{ payment.amount | number : "1.0-0" }}</span>
+                                <span class="text-success fw-semibold">₹{{ payment.amount | number : "1.0-0" }}</span>
                               </div>
                             </div>
                             <div class="bg-white rounded p-3 border">
                               <div class="d-flex justify-content-between align-items-center">
                                 <span class="fw-semibold text-success">Total Repaid:</span>
-                                <span class="fw-bold text-success">${{ getTotalRepaid(loan) | number : "1.0-0" }}</span>
+                                <span class="fw-bold text-success">₹{{ getTotalRepaid(loan) | number : "1.0-0" }}</span>
                               </div>
                             </div>
                           </div>

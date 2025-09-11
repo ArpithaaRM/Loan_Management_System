@@ -93,4 +93,37 @@ export class UserService {
       )
     );
   }
+
+  // Add these inside your UserService class
+
+  getCurrentUserLoansWithRepaymentsEnhanced(): Observable<
+    LoanWithRepayments[]
+  > {
+    return forkJoin({
+      loans: this.getLoans(this.currentUserId),
+      allRepayments: this.getRepayments(),
+    }).pipe(
+      map(({ loans, allRepayments }) => {
+        console.log("Raw loans:", loans);
+        console.log("Raw repayments:", allRepayments);
+
+        return loans.map((loan) => {
+          const loanId = loan._id || loan.id;
+
+          const repaymentHistory = allRepayments.filter((repayment) => {
+            const repaymentLoanId = repayment.loanId || repayment.loan_id;
+            return repaymentLoanId?.toString() === loanId?.toString();
+          });
+
+          console.log(`Loan ${loanId} repayments:`, repaymentHistory);
+
+          return {
+            ...loan,
+            id: loanId, // Ensure loan has 'id'
+            repaymentHistory,
+          } as LoanWithRepayments;
+        });
+      })
+    );
+  }
 }

@@ -5,7 +5,7 @@ export interface LoanApplication {
   amount: number;
   duration: string;
   riskLevel: 'Low' | 'Medium' | 'High';
-  status: 'pending' | 'approved' | 'rejected' | 'active';
+  status: 'pending' | 'closed' | 'rejected' | 'active';
   date: string;
   appliedDate: string;
   creditScore?: number;
