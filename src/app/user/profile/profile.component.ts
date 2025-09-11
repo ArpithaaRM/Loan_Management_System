@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { UserService } from '../../services/user.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { AuthService } from "../../services/auth.service";
+
 
 @Component({
   selector: 'app-profile',
@@ -23,6 +25,7 @@ export class ProfileComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
+    private authService: AuthService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     // Profile form
@@ -47,7 +50,7 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      const userId = localStorage.getItem('loggedInUserId');
+      const userId = this.authService.getCurrentUserId();
       if (userId) {
         this.userService.getUser(userId).subscribe({
           next: (res) => {
@@ -67,6 +70,14 @@ export class ProfileComponent implements OnInit {
       }
     }
   }
+
+  getCreditStatus(score?: number): string {
+  if (score === undefined || score === null) return '';
+  if (score >= 750) return 'Good';
+  if (score >= 600) return 'Fair';
+  return 'Poor';
+}
+
 
   enableEdit() {
     this.editMode = true;
@@ -109,27 +120,21 @@ export class ProfileComponent implements OnInit {
   }
 
   updatePassword(): void {
-    if (this.passwordForm.valid) {
-      const { currentPassword, newPassword } = this.passwordForm.value;
+  if (this.passwordForm.valid) {
+    const { currentPassword, newPassword } = this.passwordForm.value;
 
-      if (currentPassword !== this.user.password) {
-        alert('Current password is incorrect');
-        return;
-      }
-
-      const updatedData = { ...this.user, password: newPassword };
-
-      this.userService.updateUser(this.user._id || this.user.id, updatedData).subscribe({
-        next: () => {
-          this.user.password = newPassword;
-          console.log(this.user.password)
-          alert('Password updated successfully');
-          this.passwordForm.reset();
-        },
-        error: (err) => alert(' Failed to update password: ' + err.message)
-      });
-    }
+    this.userService.updatePassword(this.user._id || this.user.id, {
+      currentPassword,
+      newPassword
+    }).subscribe({
+      next: () => {
+        alert('Password updated successfully');
+        this.passwordForm.reset();
+      },
+      error: (err) => alert('Failed to update password: ' + err.error.message)
+    });
   }
+}
 
   private passwordsMatch(form: FormGroup) {
     return form.get('newPassword')?.value === form.get('confirmPassword')?.value

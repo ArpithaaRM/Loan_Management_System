@@ -36,7 +36,7 @@ export class UserService {
     payload: { currentPassword: string; newPassword: string }
   ): Observable<any> {
     return this.http.patch<any>(
-      `${this.apiUrl}/users/${userId}/password`,
+      `${this.apiUrl}/api/users/${userId}/password`,
       payload
     );
   }

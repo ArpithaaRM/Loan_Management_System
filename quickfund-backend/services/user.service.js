@@ -1,6 +1,6 @@
 import User from "../models/User.js";
 import Loan from "../models/Loan.js";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 
 
 export const getUserDashboard = async (userId) => {
