@@ -36,10 +36,4 @@ export class RepaymentService {
   getUserLoanSummary(userId: string): Observable<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>{
     return this.http.get<{ loans: LoanRecord[]; repayments: RepaymentRecord[] }>(`${this.baseUrl}/users/loan-summary`);
   }
-
-  // Legacy method used by component to resolve user by storage; map to /users
-  getUsers(): Observable<UserProfile[]> {
-    // Provide only current user for compatibility; callers will find by id
-    return this.getMe().pipe(map(me => [me]));
-  }
 }

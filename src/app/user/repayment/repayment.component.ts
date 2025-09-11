@@ -4,7 +4,6 @@ import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RepaymentService } from '../../services/repayment.service';
 import { UserProfile, LoanRecord, RepaymentRecord } from '../../modals/repayment.interface';
-import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-repayment',
@@ -14,25 +13,11 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './repayment.component.css'
 })
 export class RepaymentComponent implements OnInit {
-  constructor(private repaymentService: RepaymentService, private router: Router, private auth: AuthService) {}
+  constructor(private repaymentService: RepaymentService, private router: Router) {}
 
   ngOnInit(): void {
-    const userId = this.auth.getCurrentUserId();
-    
-    if (userId) {
-      this.loadUserData(String(userId));
-    } else {
-      // Fallback: try to get user from profile endpoint
-      this.repaymentService.getMe().subscribe({
-        next: (me) => this.loadUserData(String(me.id)),
-        error: () => {
-          alert('Session expired, please log in again');
-          this.router.navigate(['/homepage']);
-        }
-      });
-    }
+    this.loadUserData(); // always load from server
   }
-
 
   form = {
     loanId: '',
@@ -46,36 +31,43 @@ export class RepaymentComponent implements OnInit {
 
   selectedLoan: LoanRecord | null = null;
   selectedRepayments: RepaymentRecord[] = [];
-  
+
   // Payment submission state
   isSubmitting = false;
   successMessage = '';
   errorMessage = '';
 
-  loadUserData(userId: string) {
-    this.repaymentService.getUsers().subscribe(users => {
-      this.user = users.find(u => String(u.id) === String(userId)) || null;
-    });
+  loadUserData() {
+    this.repaymentService.getMe().subscribe({
+      next: (me) => {
+        this.user = me;
 
-    this.repaymentService.getUserLoanSummary(userId).subscribe(({ loans, repayments }) => {
-      // Filter to show only Active loans
-      this.loans = loans.filter(loan => loan.status.toLowerCase() === 'active');
-      this.repayments = repayments;
-      // Reset selection when user changes
-      this.form.loanId = '';
-      this.selectedLoan = null;
-      this.selectedRepayments = [];
+        this.repaymentService.getUserLoanSummary(String(me.id)).subscribe({
+          next: ({ loans, repayments }) => {
+            this.loans = loans.filter(l => l.status.toLowerCase() === 'active');
+            this.repayments = repayments;
+            this.form.loanId = '';
+            this.selectedLoan = null;
+            this.selectedRepayments = [];
+          },
+          error: () => {
+            this.errorMessage = 'Failed to load loan summary. Please try again.';
+          }
+        });
+      },
+      error: () => {
+        alert('Session expired, please log in again');
+        this.router.navigate(['/homepage']);
+      }
     });
   }
 
   onLoanChange() {
     const loanIdStr = String(this.form.loanId);
     this.selectedLoan = this.loans.find(l => String(l.id) === loanIdStr) || null;
-    if (this.selectedLoan) {
-      this.selectedRepayments = this.repayments.filter(r => String(r.loanId) === loanIdStr);
-    } else {
-      this.selectedRepayments = [];
-    }
+    this.selectedRepayments = this.selectedLoan
+      ? this.repayments.filter(r => String(r.loanId) === loanIdStr)
+      : [];
   }
 
   onSubmit() {
@@ -84,45 +76,32 @@ export class RepaymentComponent implements OnInit {
       this.successMessage = '';
       this.errorMessage = '';
 
-      // Prepare repayment data
       const repaymentData = {
         loanId: this.form.loanId,
         amount: this.form.amount
       };
 
-      // Submit the payment
       this.repaymentService.createRepayment(repaymentData).subscribe({
-        next: (newRepayment) => {
+        next: () => {
           this.isSubmitting = false;
           this.successMessage = `Payment of ₹${this.form.amount} submitted successfully!`;
-          
+
           // Reset form
-          this.form = {
-            loanId: '',
-            amount: null,
-            method: ''
-          };
-          
-          // Refresh data to show the new payment
-          const currentUserId = this.auth.getCurrentUserId();
-          if (currentUserId) {
-            this.loadUserData(String(currentUserId));
-          }
-          
-          // Clear success message after 5 seconds
-          setTimeout(() => {
-            this.successMessage = '';
-          }, 5000);
+          this.form = { loanId: '', amount: null, method: '' };
+
+          // Refresh data directly
+          this.loadUserData();
+
+          // Clear success message after 5s
+          setTimeout(() => (this.successMessage = ''), 5000);
         },
         error: (error) => {
           this.isSubmitting = false;
           this.errorMessage = 'Failed to submit payment. Please try again.';
           console.error('Repayment submission error:', error);
-          
-          // Clear error message after 5 seconds
-          setTimeout(() => {
-            this.errorMessage = '';
-          }, 5000);
+
+          // Clear error after 5s
+          setTimeout(() => (this.errorMessage = ''), 5000);
         }
       });
     }
@@ -134,14 +113,14 @@ export class RepaymentComponent implements OnInit {
       return this.selectedLoan.amount;
     }
     return this.selectedRepayments.reduce((sum, r) => sum + r.amount, 0);
-    }
+  }
 
   get outstanding(): number {
     if (!this.selectedLoan) return 0;
     if (this.selectedLoan.status.toLowerCase() === 'closed') {
       return 0;
     }
-    return this.selectedLoan ? this.selectedLoan.amount - this.totalPaid : 0;
+    return this.selectedLoan.amount - this.totalPaid;
   }
 
   formatDate(dateString: string): string {
