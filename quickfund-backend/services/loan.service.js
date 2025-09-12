@@ -1,6 +1,7 @@
 import Loan from "../models/Loan.js";
 import User from "../models/User.js";
 
+// Map user details from frontend payload
 const mapUserDetails = (personalInfo) => ({
   firstName: personalInfo.firstName,
   lastName: personalInfo.lastName,
@@ -16,35 +17,27 @@ const mapUserDetails = (personalInfo) => ({
   phone: personalInfo.phone,
 });
 
+// Create a new loan
 export const createLoan = async (userId, frontendData, files) => {
   const personalInfo = frontendData.personalInfo;
-
-  const userDetails = mapUserDetails(personalInfo);
-  userDetails.creditScore = calculateCreditScore(userDetails);
 
   // Update user details first
   await User.findByIdAndUpdate(userId, {
     $set: { details: mapUserDetails(personalInfo) },
   });
 
-  // Prepare documents (store filename + path if file exists)
+  // Prepare documents
   const documents = {
     aadhaarKyc: frontendData.documents?.aadhaarKyc || false,
     aadhaarCard: files?.aadhaarCard
-      ? {
-          filename: files.aadhaarCard[0].filename,
-          path: files.aadhaarCard[0].path,
-        }
+      ? { filename: files.aadhaarCard[0].filename, path: files.aadhaarCard[0].path }
       : null,
     panCard: files?.panCard
-      ? {
-          filename: files.panCard[0].filename,
-          path: files.panCard[0].path,
-        }
+      ? { filename: files.panCard[0].filename, path: files.panCard[0].path }
       : null,
   };
 
-  // Create loan entry
+  // Create loan
   const loan = await Loan.create({
     userId,
     amount: frontendData.amount,
@@ -57,29 +50,35 @@ export const createLoan = async (userId, frontendData, files) => {
   return loan;
 };
 
-// Get single loan
-export const getLoanById = async (userId, loanId) => {
-  return await Loan.findOne({ _id: loanId, user: userId });
-};
-
-// Update loan + user details
-export const updateLoan = async (userId, loanId, frontendData) => {
+// Update existing loan
+export const updateLoan = async (userId, loanId, frontendData, files) => {
   const personalInfo = frontendData.personalInfo;
 
-  // Update User details
+  // Update user details
   await User.findByIdAndUpdate(userId, {
     $set: { details: mapUserDetails(personalInfo) },
   });
 
-  // Update Loan
+  // Merge documents
+  const documents = {
+    ...frontendData.documents,
+    aadhaarCard: files?.aadhaarCard
+      ? { filename: files.aadhaarCard[0].filename, path: files.aadhaarCard[0].path }
+      : frontendData.documents?.aadhaarCard || null,
+    panCard: files?.panCard
+      ? { filename: files.panCard[0].filename, path: files.panCard[0].path }
+      : frontendData.documents?.panCard || null,
+  };
+
+  // Update loan
   const updatedLoan = await Loan.findOneAndUpdate(
-    { _id: loanId, user: userId },
+    { _id: loanId, userId }, 
     {
       $set: {
         amount: frontendData.amount,
         purpose: frontendData.purpose,
         duration: Number(frontendData.duration),
-        documents: frontendData.documents,
+        documents,
         status: frontendData.status || "Pending",
       },
     },
@@ -89,31 +88,38 @@ export const updateLoan = async (userId, loanId, frontendData) => {
   return updatedLoan;
 };
 
-// Utility to calculate a simple credit score
-const calculateCreditScore = (details) => {
-  let score = 300; // minimum credit score
+// Get loans by user
+export const getLoansByUser = async (userId) => {
+  return await Loan.find({ userId });
+};
 
-  // Base income factor
+// Get single loan
+export const getLoanById = async (userId, loanId) => {
+  return await Loan.findOne({ _id: loanId, userId });
+};
+
+// Simple credit score calculation
+export const calculateCreditScore = (details) => {
+  let score = 300; // min
+
   const income =
     details.employment?.annualIncome ||
     details.otherOccupation?.monthlyIncome * 12 ||
     0;
-  if (income > 100000) score += 300; // high income
-  else if (income > 50000) score += 200; // medium income
-  else if (income > 20000) score += 100; // low income
 
-  // Employment stability
+  if (income > 100000) score += 300;
+  else if (income > 50000) score += 200;
+  else if (income > 20000) score += 100;
+
   if (details.employment) {
     if (details.employment.yearsEmployed >= 5) score += 200;
     else if (details.employment.yearsEmployed >= 2) score += 100;
-  } else if (details.otherOccupation) {
-    if (details.otherOccupation.monthlyIncome) score += 50;
+  } else if (details.otherOccupation?.monthlyIncome) {
+    score += 50;
   }
 
-  // Occupation type adjustment
   if (details.occupation === "Salaried") score += 100;
   else if (details.occupation === "Business") score += 50;
-
 
   return Math.min(score, 900);
 };

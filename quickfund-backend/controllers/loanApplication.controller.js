@@ -7,13 +7,17 @@ export const createLoanApplication = async (req, res) => {
     const frontendData = req.body;
     const files = req.files;
 
+    console.log("Hi")
+
     const loan = await loanService.createLoan(userId, frontendData, files);
     res.status(201).json({ success: true, loan });
+    console.log("Bye")
   } catch (err) {
     console.error("Error creating loan:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
 
 // Update loan application
 export const updateLoanApplication = async (req, res) => {
@@ -25,7 +29,9 @@ export const updateLoanApplication = async (req, res) => {
 
     const updatedLoan = await loanService.updateLoan(userId, loanId, frontendData, files);
 
-    if (!updatedLoan) return res.status(404).json({ success: false, message: "Loan not found" });
+    if (!updatedLoan)
+      return res.status(404).json({ success: false, message: "Loan not found" });
+
     res.status(200).json({ success: true, loan: updatedLoan });
   } catch (err) {
     console.error("Error updating loan:", err);
@@ -33,8 +39,7 @@ export const updateLoanApplication = async (req, res) => {
   }
 };
 
-
-// Get all loans of logged-in user
+// Get all loans for logged-in user
 export const getLoanApplications = async (req, res) => {
   try {
     const loans = await loanService.getLoansByUser(req.user._id);
@@ -51,10 +56,9 @@ export const getLoanApplicationById = async (req, res) => {
     const loan = await loanService.getLoanById(req.user._id, loanId);
 
     if (!loan) return res.status(404).json({ success: false, message: "Loan not found" });
+
     res.status(200).json({ success: true, loan });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 };
-
-

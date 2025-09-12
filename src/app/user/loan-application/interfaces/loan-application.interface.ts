@@ -49,8 +49,10 @@ export interface LoanApplication {
     educationDocuments?: File;
     otherIncomeProof?: File;
     aadhaarKyc?: boolean;
+    [key: string]: File | boolean | undefined;
   };
   status: 'Pending' | 'Active' | 'Rejected' | 'Closed';
+  
 }
 
 export type PageType = 'personal' | 'loan-docs' | 'review' | 'submitted';

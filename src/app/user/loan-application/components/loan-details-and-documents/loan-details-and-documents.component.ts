@@ -1,23 +1,15 @@
-import { Component, OnInit, Output, EventEmitter } from "@angular/core";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
-import { LoanApplicationService } from "../../services/loan-application.service";
-import {
-  LOAN_PURPOSES,
-  LOAN_DURATIONS,
-} from "../../constants/form-options.constants";
-import { CommonModule } from "@angular/common";
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LoanApplicationService } from '../../services/loan-application.service';
+import { LOAN_PURPOSES, LOAN_DURATIONS } from '../../constants/form-options.constants';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: "app-loan-details-and-documents",
+  selector: 'app-loan-details-and-documents',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: "./loan-details-and-documents.component.html",
-  styleUrl: "./loan-details-and-documents.component.css",
+  templateUrl: './loan-details-and-documents.component.html',
+  styleUrl: './loan-details-and-documents.component.css'
 })
 export class LoanDetailsAndDocumentsComponent implements OnInit {
   @Output() onBack = new EventEmitter<void>();
@@ -26,19 +18,20 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   loanForm: FormGroup;
   uploadedFiles: { [key: string]: File } = {};
   isDragOver = false;
-
+  
   readonly loanPurposes = LOAN_PURPOSES;
   readonly loanDurations = LOAN_DURATIONS;
 
-  readonly interestRates: { [key: string]: number } = {
+   readonly interestRates: { [key: string]: number } = {
     education: 8,
     home: 9,
     vehicle: 10,
     business: 13,
     personal: 15,
     medical: 11,
-    other: 12,
+    other: 12
   };
+
 
   constructor(
     private fb: FormBuilder,
@@ -54,12 +47,9 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
 
   private createForm(): FormGroup {
     return this.fb.group({
-      amount: [
-        "",
-        [Validators.required, Validators.min(10000), Validators.max(10000000)],
-      ],
-      purpose: ["", Validators.required],
-      duration: ["", Validators.required],
+      amount: ['', [Validators.required, Validators.min(10000), Validators.max(10000000)]],
+      purpose: ['', Validators.required],
+      duration: ['', Validators.required]
     });
   }
 
@@ -68,20 +58,14 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     this.loanForm.patchValue({
       amount: currentApplication.amount,
       purpose: currentApplication.purpose,
-      duration: currentApplication.duration,
+      duration: currentApplication.duration
     });
 
     // Load existing documents
     if (currentApplication.documents) {
-      Object.keys(currentApplication.documents).forEach((key) => {
-        if (
-          currentApplication.documents[
-            key as keyof typeof currentApplication.documents
-          ] instanceof File
-        ) {
-          this.uploadedFiles[key] = currentApplication.documents[
-            key as keyof typeof currentApplication.documents
-          ] as File;
+      Object.keys(currentApplication.documents).forEach(key => {
+        if (currentApplication.documents[key as keyof typeof currentApplication.documents] instanceof File) {
+          this.uploadedFiles[key] = currentApplication.documents[key as keyof typeof currentApplication.documents] as File;
         }
       });
     }
@@ -93,29 +77,19 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     });
   }
 
-  getInterestRate(): number {
-    const purpose = this.loanForm.get("purpose")?.value;
-    return this.interestRates[purpose] || 12; // default 12% if not found
-  }
-
   get calculatedEMI(): number {
-    const amount = this.loanForm.get("amount")?.value;
-    const duration = this.loanForm.get("duration")?.value;
-    const interestRate = this.getInterestRate();
-
+    const amount = this.loanForm.get('amount')?.value;
+    const duration = this.loanForm.get('duration')?.value;
+    
     if (amount && duration) {
-      return this.loanApplicationService.calculateEMI(
-        +amount,
-        +duration,
-        interestRate
-      );
+      return this.loanApplicationService.calculateEMI(+amount, +duration);
     }
     return 0;
   }
 
   getDurationLabel(value: string): string {
-    const duration = this.loanDurations.find((d) => d.value === value);
-    return duration ? duration.label : "";
+    const duration = this.loanDurations.find(d => d.value === value);
+    return duration ? duration.label : '';
   }
 
   onFileSelected(event: any, documentType: string): void {
@@ -138,7 +112,7 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   onDrop(event: DragEvent, documentType: string): void {
     event.preventDefault();
     this.isDragOver = false;
-
+    
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
       const file = files[0];
@@ -150,23 +124,18 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
 
   private validateFile(file: File): boolean {
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = [
-      "application/pdf",
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-    ];
-
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    
     if (file.size > maxSize) {
-      alert("File size should not exceed 5MB");
+      alert('File size should not exceed 5MB');
       return false;
     }
-
+    
     if (!allowedTypes.includes(file.type)) {
-      alert("Only PDF, JPG, and PNG files are allowed");
+      alert('Only PDF, JPG, and PNG files are allowed');
       return false;
     }
-
+    
     return true;
   }
 
@@ -176,43 +145,22 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    return (
-      this.loanForm.valid &&
-      this.uploadedFiles["aadhaarCard"] !== undefined &&
-      this.uploadedFiles["panCard"] !== undefined
-    );
+    return this.loanForm.valid && 
+           this.uploadedFiles['aadhaarCard'] !== undefined && 
+           this.uploadedFiles['panCard'] !== undefined;
   }
 
   onSubmit(): void {
     if (this.isFormValid()) {
-      // Step 1: Update loan details in service
+      // Update loan details
       const loanData = this.loanForm.value;
       this.loanApplicationService.updateApplication(loanData);
-
-      // Step 2: Safely prepare files object (only include if they exist)
-      const filesToSend: { [key: string]: File } = {};
-      if (this.uploadedFiles["aadhaarCard"]) {
-        filesToSend["aadhaarCard"] = this.uploadedFiles["aadhaarCard"];
-      }
-      if (this.uploadedFiles["panCard"]) {
-        filesToSend["panCard"] = this.uploadedFiles["panCard"];
-      }
-
-      this.loanApplicationService
-        .submitApplication(
-          this.loanApplicationService.application(),
-          filesToSend 
-        )
-        .subscribe({
-          next: (res) => {
-            console.log("Loan Application submitted successfully", res);
-            this.onNext.emit(); 
-          },
-          error: (err) => {
-            console.error("Error submitting application", err);
-            alert("Failed to submit loan application. Please try again.");
-          },
-        });
+      
+      // Update documents
+      this.loanApplicationService.updateDocuments(this.uploadedFiles);
+      
+      // Navigate to review
+      this.onNext.emit();
     } else {
       this.markFormGroupTouched(this.loanForm);
     }
@@ -223,7 +171,7 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   }
 
   private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach((key) => {
+    Object.keys(formGroup.controls).forEach(key => {
       const control = formGroup.get(key);
       control?.markAsTouched();
     });
@@ -234,14 +182,14 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     if (control?.errors && control.touched) {
       return this.getValidationMessage(fieldPath, control.errors);
     }
-    return "";
+    return '';
   }
 
   private getValidationMessage(fieldName: string, errors: any): string {
-    if (errors["required"]) return "This field is required";
-    if (errors["min"]) return `Minimum amount is ₹${errors["min"].min}`;
-    if (errors["max"]) return `Maximum amount is ₹${errors["max"].max}`;
-    return "Please enter a valid value";
+    if (errors['required']) return 'This field is required';
+    if (errors['min']) return `Minimum amount is ₹${errors['min'].min}`;
+    if (errors['max']) return `Maximum amount is ₹${errors['max'].max}`;
+    return 'Please enter a valid value';
   }
 
   isFieldInvalid(fieldPath: string): boolean {
