@@ -1,24 +1,19 @@
-
-/* Sizing and positioning for specific elements */
 .spinner-lg {
   width: 2rem;
   height: 2rem;
 }
 
-
 .z-index-1 {
   z-index: 5;
 }
 
-*{
+* {
   font-size: 13px !important;
 }
 .rounded-sm {
   border-radius: 5px;
 }
 
-
-/* Button sizing for icons */
 .btn-icon {
   width: 28px;
   height: 28px;
@@ -27,13 +22,11 @@
   justify-content: center;
 }
 
-/* Scrollable container for repayment history */
 .loan-history-scroll {
   max-height: 120px;
   overflow-y: auto;
 }
 
-/* Custom scrollbar for payment history */
 .loan-history-scroll::-webkit-scrollbar {
   width: 4px;
 }
@@ -52,19 +45,16 @@
   background: #adb5bd;
 }
 
-/* Custom hover effects for table rows */
 .table-hover tbody tr:hover {
   background-color: rgba(13, 110, 253, 0.05);
   transition: background-color 0.2s ease;
 }
 
-/* Smooth button hover effect */
 .btn-outline-primary:hover {
   transform: scale(1.05);
   transition: transform 0.2s ease;
 }
 
-/* Focus states for form controls */
 .form-control:focus,
 .form-select:focus {
   box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
@@ -73,7 +63,6 @@
   transition: all 0.2s ease;
 }
 
-/* Animation for expand/collapse */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -85,7 +74,6 @@
   }
 }
 
-/* Mobile card hover effect */
 @media (max-width: 767.98px) {
   .border-bottom:hover {
     background-color: rgba(13, 110, 253, 0.05);

@@ -18,15 +18,15 @@ export class AdminService {
   constructor(private http: HttpClient) {}
 
   getAllLoans(): Observable<Loan[]> {
-    console.log("📢 Fetching ALL loans...");
+    console.log(" Fetching ALL loans...");
     return this.http.get<any[]>(`${this.apiUrl}/loans`).pipe(
       map((loans) => {
-        console.log("✅ Raw loans received:", loans);
+        console.log("Raw loans received:", loans);
         return loans.map((loan) => ({
           ...loan,
           id: loan._id,
           userId: loan.userId,
-          status: this.toTitleCase(loan.status), // Enforce TitleCase
+          status: this.toTitleCase(loan.status), 
         }));
       })
     );
@@ -146,25 +146,25 @@ export class AdminService {
       loans: this.getAllLoans(),
     }).pipe(
       map(({ users, loans }) => {
-        console.log('📢 Users received:', users);
-        console.log('📢 Loans received (TitleCase status):', loans);
+        console.log("Users received:", users);
+        console.log("Loans received (TitleCase status):", loans);
 
         return loans
           .map((loan) => {
             const user = users.find((u) => u.id === loan.userId);
             if (!user) return null;
 
-            let riskLevel = 'Medium';
+            let riskLevel = "Medium";
             if (
               user.details.creditScore >= 750 &&
               user.details.monthlyIncome >= 50000
             ) {
-              riskLevel = 'Low';
+              riskLevel = "Low";
             } else if (
               user.details.creditScore < 650 ||
               user.details.monthlyIncome < 30000
             ) {
-              riskLevel = 'High';
+              riskLevel = "High";
             }
 
             return {
@@ -176,9 +176,9 @@ export class AdminService {
               amount: loan.amount,
               purpose: loan.purpose,
               duration: loan.duration,
-              status: this.toTitleCase(loan.status), // ✅ Ensure TitleCase before sending to component
+              status: this.toTitleCase(loan.status),
               date: new Date(user.details.dateJoined).toLocaleDateString(
-                'en-IN'
+                "en-IN"
               ),
               riskLevel,
               creditScore: user.details.creditScore,
@@ -196,7 +196,7 @@ export class AdminService {
   }
 
   private toTitleCase(value: string): string {
-    if (!value) return '';
+    if (!value) return "";
     return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
   }
 }

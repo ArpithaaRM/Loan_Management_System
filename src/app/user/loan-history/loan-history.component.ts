@@ -59,8 +59,8 @@ export class LoanHistoryComponent implements OnInit {
         purpose: loan.purpose,
         duration: loan.duration,
         status: loan.status,
-        appliedDate: loan.appliedDate || '', // optional
-        repaymentHistory: loan.repayments || []  // map repayments correctly
+        appliedDate: loan.appliedDate || '', 
+        repaymentHistory: loan.repayments || []  
       }));
 
       this.filteredLoans = [...this.loans];
@@ -88,7 +88,7 @@ export class LoanHistoryComponent implements OnInit {
     });
   }
 
-  // Use actual status from db.json instead of calculated status
+
   getStatus(loan: LoanWithRepayments): string {
     return loan.status.toLowerCase();
   }

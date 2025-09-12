@@ -1,4 +1,4 @@
-// Updated interfaces for adminApprovalModels.ts
+
 
 export interface AddressDetails {
   street: string;
@@ -31,7 +31,7 @@ export interface OtherOccupation {
 }
 
 export interface User {
-  id: string; // mapped from _id
+  id: string; 
   _id?: string;
   name: string;
   email: string;
@@ -48,7 +48,7 @@ export interface User {
     aadharNumber?: string;
     occupation: string;
 
-    // ✅ Newly added nested objects
+    // Newly added nested objects
     addressDetails?: AddressDetails;
     employment?: EmploymentDetails;
     education?: EducationDetails;
@@ -57,20 +57,20 @@ export interface User {
 }
 
 export interface Loan {
-  id: string; // mapped from _id
+  id: string; 
   _id?: string;
   userId: string;
   amount: number;
   purpose: string;
   duration: number;
-  status: string; // 'Active', 'Closed', 'Pending', 'Rejected'
+  status: string; 
   repayments?: Repayment[];
   totalRepaid?: number;
   outstandingBalance?: number;
 }
 
 export interface Repayment {
-  id: string; // mapped from _id
+  id: string; 
   _id?: string;
   loanId: string;
   amount: number;
@@ -86,7 +86,7 @@ export interface LoanApplication {
   amount: number;
   purpose: string;
   duration: number;
-  status: 'pending' | 'approved' | 'rejected' | 'active';
+  status: 'pending' | 'closed' | 'rejected' | 'active';
   date: string;
   riskLevel: 'Low' | 'Medium' | 'High';
   creditScore: number;

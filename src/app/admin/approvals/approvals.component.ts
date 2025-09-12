@@ -27,7 +27,7 @@ export class ApprovalsComponent implements OnInit {
   filteredApplications: LoanApplication[] = [];
   searchTerm: string = "";
   statusFilter: string = "";
-  applicationCounts = { pending: 0, approved: 0, rejected: 0, active: 0 };
+  applicationCounts = { pending: 0, closed: 0, rejected: 0, active: 0 };
 
   constructor(private adminService: AdminService, private router: Router) {}
 
@@ -50,7 +50,7 @@ export class ApprovalsComponent implements OnInit {
   calculateApplicationCounts(): void {
     this.applicationCounts = {
       pending: this.applications.filter((app) => app.status.toLowerCase() === "pending").length,
-      approved: this.applications.filter((app) => app.status.toLowerCase() === "approved").length,
+      closed: this.applications.filter((app) => app.status.toLowerCase() === "closed").length,
       rejected: this.applications.filter((app) => app.status.toLowerCase() === "rejected").length,
       active: this.applications.filter((app) => app.status.toLowerCase() === "active").length,
     };
@@ -251,7 +251,7 @@ export class ApprovalsComponent implements OnInit {
     switch (normalized) {
       case "pending":
         return "bg-warning text-dark";
-      case "approved":
+      case "closed":
         return "bg-success";
       case "rejected":
         return "bg-danger";

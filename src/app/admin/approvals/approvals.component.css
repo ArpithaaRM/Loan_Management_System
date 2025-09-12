@@ -1,9 +1,7 @@
-/* Keep font scale slightly compact; Bootstrap handles most styling */
 *{
   font-size: 13px !important;
 }
 
-/* Cards */
 .card {
   border-radius: 12px;
   transition: 0.3s;
@@ -12,7 +10,6 @@
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Link button micro animation */
 .btn-link {
   transition: 0.3s;
 }
@@ -21,23 +18,12 @@
   color: #495057 !important;
 }
 
-/* Table row hover lift (works with Angular Material table wrapper) */
 .table-hover tbody tr {
   transition: 0.3s;
 }
 .table-hover tbody tr:hover {
   background: rgba(13, 110, 253, 0.05);
   transform: translateY(-1px);
-}
-
-/* Material table row hover effect */
-.mat-mdc-table .mat-mdc-row {
-  transition: all 0.3s ease;
-}
-.mat-mdc-table .mat-mdc-row:hover {
-  background: rgba(13, 110, 253, 0.05) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Badges */
@@ -60,7 +46,7 @@
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
 }
 
-/* Stats cards backgrounds (keep your UI colors) */
+/* Stats cards backgrounds */
 .pending-card {
   border-left: 4px solid #f59e0b !important;
   background: linear-gradient(135deg, #fffbeb, #fef3c7);
@@ -76,24 +62,6 @@
 .active-card {
   border-left: 4px solid #3b82f6 !important;
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
-}
-
-/* Status badge colors (keep gradients to match your theme) */
-.status-pending {
-  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-  color: #fff !important;
-}
-.status-approved {
-  background: linear-gradient(135deg, #10b981, #059669) !important;
-  color: #fff !important;
-}
-.status-rejected {
-  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
-  color: #fff !important;
-}
-.status-active {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
-  color: #fff !important;
 }
 
 /* Button styling */
@@ -130,17 +98,6 @@
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  border: none;
-}
-
-.btn-primary:hover {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
 /* Input styling */
 .form-control {
   border-radius: 8px;
@@ -170,52 +127,10 @@
   background-color: #f9fafb;
 }
 
-/* Angular Material table customization */
-.mat-mdc-table {
-  border-radius: 8px !important;
-  overflow: hidden;
-}
-
-.mat-mdc-header-row {
-  background-color: #f8fafc;
-}
-
-.mat-mdc-header-cell {
-  font-weight: 600 !important;
-  color: #374151 !important;
-  border-bottom: 2px solid #e5e7eb !important;
-}
-
-/* Paginator styling */
-.mat-mdc-paginator {
-  background-color: #f8fafc;
-  border-top: 1px solid #e5e7eb;
-}
-
-/* Loading spinner */
-.mat-mdc-progress-spinner {
-  margin: 2rem auto;
-}
-
-/* Snackbar styling */
-.snackbar-success {
-  background: linear-gradient(135deg, #10b981, #059669) !important;
-  color: white !important;
-}
-
-.snackbar-error {
-  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
-  color: white !important;
-}
-
 /* Small screens */
 @media (max-width: 768px) {
   .btn-group {
     flex-direction: column;
-  }
-  .btn-primary {
-    font-size: 0.8rem;
-    padding: 0.5rem 0.8rem;
   }
   
   .stats-card h3 {
@@ -225,26 +140,4 @@
   .card-body {
     padding: 1rem !important;
   }
-  
-  .mat-mdc-table {
-    font-size: 0.8rem;
-  }
-}
-
-/* Custom scrollbar for table container */
-.mat-mdc-table-container::-webkit-scrollbar {
-  height: 8px;
-}
-
-.mat-mdc-table-container::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-.mat-mdc-table-container::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-.mat-mdc-table-container::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
 }
