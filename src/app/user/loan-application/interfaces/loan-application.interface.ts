@@ -5,7 +5,7 @@ export interface PersonalInfo {
   phone: string;
   countryCode: string;
   dateOfBirth: string;
-  aadhaarNumber: string;
+  aadharNumber: string;
   address: {
     street: string;
     city: string;
@@ -50,7 +50,7 @@ export interface LoanApplication {
     otherIncomeProof?: File;
     aadhaarKyc?: boolean;
   };
-  status: 'draft' | 'submitted' | 'pending' | 'approved' | 'rejected';
+  status: 'Pending' | 'Active' | 'Rejected' | 'Closed';
 }
 
 export type PageType = 'personal' | 'loan-docs' | 'review' | 'submitted';

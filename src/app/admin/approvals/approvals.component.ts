@@ -42,21 +42,17 @@ export class ApprovalsComponent implements OnInit {
         this.calculateApplicationCounts();
         this.filterApplications();
       },
-      error: (error) => {
-        console.error("Error loading applications:", error);
-      },
+      error: (error) => console.error('Error loading applications:', error),
     });
   }
 
+
   calculateApplicationCounts(): void {
     this.applicationCounts = {
-      pending: this.applications.filter((app) => app.status === "pending")
-        .length,
-      approved: this.applications.filter((app) => app.status === "approved")
-        .length,
-      rejected: this.applications.filter((app) => app.status === "rejected")
-        .length,
-      active: this.applications.filter((app) => app.status === "active").length,
+      pending: this.applications.filter((app) => app.status.toLowerCase() === "pending").length,
+      approved: this.applications.filter((app) => app.status.toLowerCase() === "approved").length,
+      rejected: this.applications.filter((app) => app.status.toLowerCase() === "rejected").length,
+      active: this.applications.filter((app) => app.status.toLowerCase() === "active").length,
     };
   }
 
@@ -64,7 +60,9 @@ export class ApprovalsComponent implements OnInit {
     let filtered = this.applications;
 
     if (this.statusFilter) {
-      filtered = filtered.filter((app) => app.status === this.statusFilter);
+      filtered = filtered.filter(
+        (app) => app.status.toLowerCase() === this.statusFilter.toLowerCase()
+      );
     }
 
     if (this.searchTerm) {
@@ -92,9 +90,7 @@ export class ApprovalsComponent implements OnInit {
     this.router.navigate(["/admin/user-details", userId]);
   }
 
-  // Updated sendEmail method with comprehensive event handling
   sendEmail(application: LoanApplication, event: Event): void {
-    // Prevent ALL event propagation and default behavior
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -102,13 +98,12 @@ export class ApprovalsComponent implements OnInit {
     console.log("=== EMAIL BUTTON CLICKED ===");
     console.log("Customer:", application.customer);
     console.log("Status:", application.status);
-    console.log("Status check (active?):", application.status === "active");
 
-    // Check if loan is active - if not, show alert and return
-    if (application.status !== "active") {
-      const alertMessage = `Emails can only be sent for active loans.\n\nCurrent loan status: ${application.status.toUpperCase()}\nCustomer: ${
-        application.customer
-      }`;
+    // Compare with lowercase, keep DB as Title Case
+    if (application.status.toLowerCase() !== "active") {
+      const alertMessage = `Emails can only be sent for active loans.\n\nCurrent loan status: ${
+        application.status
+      }\nCustomer: ${application.customer}`;
       alert(alertMessage);
       console.log("Alert shown for non-active loan");
       return;
@@ -116,7 +111,6 @@ export class ApprovalsComponent implements OnInit {
 
     console.log("Proceeding to send email for active loan...");
 
-    // Proceed with sending email for active loans
     const emailData = {
       userId: application.userId,
       name: application.customer,
@@ -139,7 +133,6 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
-  // Also update the approve and reject methods with better event handling
   approveApplication(applicationId: string, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
@@ -179,7 +172,7 @@ export class ApprovalsComponent implements OnInit {
       "Amount (₹)": app.amount,
       "Duration (months)": app.duration,
       "Risk Level": app.riskLevel,
-      Status: app.status,
+      Status: app.status, // stays Title Case
       Date: app.date,
       "Credit Score": app.creditScore,
       "Monthly Income (₹)": app.monthlyIncome,
@@ -197,9 +190,7 @@ export class ApprovalsComponent implements OnInit {
     }));
     worksheet["!cols"] = columnWidths;
 
-    const fileName = `loan_applications_${
-      new Date().toISOString().split("T")[0]
-    }.xlsx`;
+    const fileName = `loan_applications_${new Date().toISOString().split("T")[0]}.xlsx`;
     XLSX.writeFile(workbook, fileName);
   }
 
@@ -230,7 +221,7 @@ export class ApprovalsComponent implements OnInit {
         `₹${app.amount.toLocaleString()}`,
         `${app.duration}m`,
         app.riskLevel,
-        app.status.charAt(0).toUpperCase() + app.status.slice(1),
+        app.status, // already Title Case
         app.date,
         app.creditScore?.toString() || "N/A",
       ]),
@@ -238,9 +229,7 @@ export class ApprovalsComponent implements OnInit {
       styles: { fontSize: 8, cellPadding: 2 },
     });
 
-    const fileName = `loan_applications_report_${
-      new Date().toISOString().split("T")[0]
-    }.pdf`;
+    const fileName = `loan_applications_report_${new Date().toISOString().split("T")[0]}.pdf`;
     doc.save(fileName);
   }
 
@@ -258,7 +247,8 @@ export class ApprovalsComponent implements OnInit {
   }
 
   getStatusClass(status: string): string {
-    switch (status) {
+    const normalized = status.toLowerCase();
+    switch (normalized) {
       case "pending":
         return "bg-warning text-dark";
       case "approved":

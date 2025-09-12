@@ -40,8 +40,6 @@ export class DashboardComponent implements OnInit {
   fetchDashboard(userId: string): void {
   this.userService.getDashboard(userId).subscribe({
     next: (data) => {
-      console.log("Dashboard data:", data);
-
       this.user = data.user;
       this.loans = data.loans;
       this.activeLoans = data.activeLoans;

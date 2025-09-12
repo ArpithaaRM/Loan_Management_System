@@ -144,7 +144,7 @@
           </button>
         </td>
         <td>
-          <div class="btn-group" role="group" *ngIf="app.status === 'pending'">
+          <div class="btn-group" role="group" *ngIf="app.status.toLowerCase() === 'pending'">
             <button
               class="btn btn-sm btn-success"
               (click)="approveApplication(app.id, $event)"
@@ -162,7 +162,7 @@
               <i class="fas fa-times"></i> Reject
             </button>
           </div>
-          <span *ngIf="app.status !== 'pending'" class="text-muted">
+          <span *ngIf="app.status.toLowerCase() !== 'pending'" class="text-muted">
             <i class="fas fa-check-circle" *ngIf="app.status === 'approved'"></i>
             <i class="fas fa-times-circle" *ngIf="app.status === 'rejected'"></i>
             <i class="fas fa-file-contract" *ngIf="app.status === 'active'"></i>

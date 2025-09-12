@@ -4,17 +4,45 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: { type: String, unique: true },
   phone: String,
-  password: String,  // hashed
+  password: String, 
   role: { type: String, enum: ["user", "admin"], default: "user" },
+
   details: {
-    monthlyIncome: Number,
-    employmentStatus: String,
     creditScore: Number,
-    dateJoined: Date,
-    address: String,
+    dateJoined: { type: Date, default: Date.now },
     dob: Date,
     aadharNumber: String,
-    occupation: String
+    occupation: String,
+
+    addressDetails: {
+      street: String,
+      city: String,
+      state: String,
+      pinCode: String
+    },
+    employment: {
+      employer: String,
+      jobTitle: String,
+      annualIncome: Number,
+      employmentType: String,
+      yearsEmployed: Number
+    },
+    education: {
+      institution: String,
+      degree: String,
+      fieldOfStudy: String,
+      yearOfStudy: String,
+      expectedGraduation: String,
+      feeStructure: String
+    },
+    otherOccupation: {
+      occupationDescription: String,
+      sourceOfIncome: String,
+      monthlyIncome: Number
+    },
+    countryCode: String, 
+    firstName: String,   
+    lastName: String     
   }
 });
 

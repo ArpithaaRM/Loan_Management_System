@@ -1,50 +1,54 @@
-import { Injectable, signal, computed } from '@angular/core';
-import { LoanApplication, PersonalInfo, PageType } from '../interfaces/loan-application.interface';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { tap, map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { Injectable, signal, computed } from "@angular/core";
+import {
+  LoanApplication,
+  PersonalInfo,
+  PageType,
+} from "../interfaces/loan-application.interface";
+import { HttpClient, HttpParams } from "@angular/common/http";
+import { tap, map } from "rxjs/operators";
+import { Observable } from "rxjs";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class LoanApplicationService {
-  private baseUrl = 'http://localhost:5000/api/loan-applications';
+  private baseUrl = "http://localhost:5000";
 
   private readonly initialApplication: LoanApplication = {
     personalInfo: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      phone: '',
-      countryCode: '+91',
-      dateOfBirth: '',
-      aadhaarNumber: '',
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      countryCode: "+91",
+      dateOfBirth: "",
+      aadharNumber: "",
       address: {
-        street: '',
-        city: '',
-        state: '',
-        pinCode: '',
+        street: "",
+        city: "",
+        state: "",
+        pinCode: "",
       },
-      occupationType: 'employed',
+      occupationType: "employed",
       employment: {
-        employer: '',
-        jobTitle: '',
-        annualIncome: '',
-        employmentType: 'full-time',
-        yearsEmployed: '',
+        employer: "",
+        jobTitle: "",
+        annualIncome: "",
+        employmentType: "full-time",
+        yearsEmployed: "",
       },
     },
-    amount: '',
-    purpose: '',
-    duration: '',
+    amount: "",
+    purpose: "",
+    duration: "",
     documents: {
       aadhaarKyc: false,
     },
-    status: 'draft'
+    status: "Pending",
   };
 
   private _application = signal<LoanApplication>(this.initialApplication);
-  private _currentPage = signal<PageType>('personal');
+  private _currentPage = signal<PageType>("personal");
 
   readonly application = this._application.asReadonly();
   readonly currentPage = this._currentPage.asReadonly();
@@ -53,30 +57,32 @@ export class LoanApplicationService {
 
   readonly isApplicationComplete = computed(() => {
     const app = this._application();
-    return !!(app.personalInfo.firstName && 
-             app.personalInfo.lastName && 
-             app.personalInfo.email && 
-             app.amount && 
-             app.purpose);
+    return !!(
+      app.personalInfo.firstName &&
+      app.personalInfo.lastName &&
+      app.personalInfo.email &&
+      app.amount &&
+      app.purpose
+    );
   });
 
   constructor(private http: HttpClient) {}
 
   updateApplication(updates: Partial<LoanApplication>): void {
-    this._application.update(current => ({ ...current, ...updates }));
+    this._application.update((current) => ({ ...current, ...updates }));
   }
 
   updatePersonalInfo(updates: Partial<PersonalInfo>): void {
-    this._application.update(current => ({
+    this._application.update((current) => ({
       ...current,
-      personalInfo: { ...current.personalInfo, ...updates }
+      personalInfo: { ...current.personalInfo, ...updates },
     }));
   }
 
-  updateDocuments(updates: Partial<LoanApplication['documents']>): void {
-    this._application.update(current => ({
+  updateDocuments(updates: Partial<LoanApplication["documents"]>): void {
+    this._application.update((current) => ({
       ...current,
-      documents: { ...current.documents, ...updates }
+      documents: { ...current.documents, ...updates },
     }));
   }
 
@@ -86,15 +92,23 @@ export class LoanApplicationService {
 
   resetApplication(): void {
     this._application.set(this.initialApplication);
-    this._currentPage.set('personal');
+    this._currentPage.set("personal");
   }
 
   validatePersonalInfo(): boolean {
     const info = this.personalInfo();
-    return !!(info.firstName && info.lastName && info.email && 
-             info.phone && info.dateOfBirth && info.aadhaarNumber &&
-             info.address.street && info.address.city && 
-             info.address.state && info.address.pinCode);
+    return !!(
+      info.firstName &&
+      info.lastName &&
+      info.email &&
+      info.phone &&
+      info.dateOfBirth &&
+      info.aadharNumber &&
+      info.address.street &&
+      info.address.city &&
+      info.address.state &&
+      info.address.pinCode
+    );
   }
 
   validateLoanDetails(): boolean {
@@ -102,24 +116,29 @@ export class LoanApplicationService {
     return !!(app.amount && app.purpose && app.duration);
   }
 
-  calculateEMI(amount: number, durationMonths: number, annualRate: number = 12): number {
+  calculateEMI(
+    amount: number,
+    durationMonths: number,
+    annualRate: number = 12
+  ): number {
     if (!amount || !durationMonths) return 0;
-    
+
     const monthlyRate = annualRate / 12 / 100;
-    const emi = (amount * monthlyRate * Math.pow(1 + monthlyRate, durationMonths)) / 
-                (Math.pow(1 + monthlyRate, durationMonths) - 1);
-    
+    const emi =
+      (amount * monthlyRate * Math.pow(1 + monthlyRate, durationMonths)) /
+      (Math.pow(1 + monthlyRate, durationMonths) - 1);
+
     return Math.round(emi);
   }
-  
+
   /**
    * Load loan application data from backend by ID
    * @param id Application ID
    */
   loadApplication(id: string): Observable<LoanApplication> {
-    return this.http.get<LoanApplication>(`${this.baseUrl}/${id}`).pipe(
-      tap(app => this._application.set(app))
-    );
+    return this.http
+      .get<LoanApplication>(`${this.baseUrl}/${id}`)
+      .pipe(tap((app) => this._application.set(app)));
   }
 
   /**
@@ -128,27 +147,47 @@ export class LoanApplicationService {
    * @param application LoanApplication data (without files)
    * @param files Map of document field names to File objects
    */
-  submitApplication(application: LoanApplication, files: { [key: string]: File }): Observable<any> {
+  submitApplication(
+    application: LoanApplication,
+    files: { [key: string]: File }
+  ): Observable<any> {
     const formData = new FormData();
 
-    // Append application data as JSON string
-    formData.append('data', JSON.stringify(application));
+    // Append top-level loan fields (ensure no undefined/null values)
+    formData.append("amount", application.amount?.toString() || "");
+    formData.append("purpose", application.purpose || "");
+    formData.append("duration", application.duration?.toString() || "");
+    formData.append("status", application.status || "Pending");
 
-    // Append files with their keys
+    // Recursive helper to append nested objects safely
+    const appendNested = (obj: any, parentKey = "") => {
+      Object.entries(obj).forEach(([key, value]) => {
+        const fullKey = parentKey ? `${parentKey}[${key}]` : key;
+
+        if (value && typeof value === "object" && !(value instanceof File)) {
+          appendNested(value, fullKey); // recurse for nested objects
+        } else if (value !== undefined && value !== null && value !== "") {
+          formData.append(fullKey, value as string | Blob);
+        }
+      });
+    };
+
+    // Append personalInfo recursively (includes Aadhaar number)
+    appendNested(application.personalInfo, "personalInfo");
+
+    // Append files if present
     Object.entries(files).forEach(([key, file]) => {
-      if (file) {
+      if (file instanceof File) {
         formData.append(key, file, file.name);
       }
     });
 
-    // POST to backend API
-    return this.http.post(this.baseUrl, formData).pipe(
-      tap((response: any) => {
-        // Assuming backend returns the created/updated application object
-        if (response && response.loanApplication) {
-          this._application.set(response.loanApplication);
-        }
-      })
+    console.log("📤 Submitting Loan Application:", { application, files });
+
+    // Send to backend
+    return this.http.post(
+      `${this.baseUrl}/api/users/loan-applications`,
+      formData
     );
   }
 }

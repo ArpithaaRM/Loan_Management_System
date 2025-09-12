@@ -24,7 +24,7 @@ export class UserDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.userId = params.get('id') || '';
+      this.userId = params.get('id') ?? '';
       if (this.userId) {
         this.loadUserDetails();
       } else {
@@ -34,21 +34,53 @@ export class UserDetailsComponent implements OnInit {
   }
 
   loadUserDetails(): void {
-    this.error = ''; // Clear any previous errors
-    this.userDetails = null; // Reset user details
-    
+    this.error = '';
+    this.userDetails = null;
+
     this.adminService.getUserDetails(this.userId).subscribe({
       next: (details) => {
-        // Ensure the structure is properly initialized
+        // ✅ Safely merge data with defaults to avoid undefined errors
         this.userDetails = {
           ...details,
-          loans: details.loans || [],
-          repayments: details.repayments || [],
-          totalLoaned: details.totalLoaned || 0,
-          totalRepaid: details.totalRepaid || 0,
-          activeLoans: details.activeLoans || 0,
-          completedLoans: details.completedLoans || 0,
-          rejectedLoans: details.rejectedLoans || 0
+          user: {
+            ...details.user,
+            details: {
+              ...details.user.details,
+              addressDetails: details.user.details?.addressDetails ?? {
+                street: '',
+                city: '',
+                state: '',
+                pinCode: ''
+              },
+              employment: details.user.details?.employment ?? {
+                employer: '',
+                jobTitle: '',
+                annualIncome: 0,
+                employmentType: '',
+                yearsEmployed: 0
+              },
+              education: details.user.details?.education ?? {
+                institution: '',
+                degree: '',
+                fieldOfStudy: '',
+                yearOfStudy: '',
+                expectedGraduation: '',
+                feeStructure: ''
+              },
+              otherOccupation: details.user.details?.otherOccupation ?? {
+                occupationDescription: '',
+                sourceOfIncome: '',
+                monthlyIncome: 0
+              }
+            }
+          },
+          loans: details.loans ?? [],
+          repayments: details.repayments ?? [],
+          totalLoaned: details.totalLoaned ?? 0,
+          totalRepaid: details.totalRepaid ?? 0,
+          activeLoans: details.activeLoans ?? 0,
+          completedLoans: details.completedLoans ?? 0,
+          rejectedLoans: details.rejectedLoans ?? 0
         };
       },
       error: (error) => {
@@ -78,15 +110,20 @@ export class UserDetailsComponent implements OnInit {
     }
   }
 
-  // Helper method to format dates
   formatDate(dateString: string | undefined): string {
     if (!dateString) return '';
-    
     try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-IN');
-    } catch (error) {
-      return dateString; // Return original string if parsing fails
+      return new Date(dateString).toLocaleDateString('en-IN');
+    } catch {
+      return dateString ?? '';
     }
+  }
+
+  /**
+   * Helper to get monthly income safely
+   */
+  getMonthlyIncome(): number {
+    const annualIncome = this.userDetails?.user?.details?.employment?.annualIncome ?? 0;
+    return Math.round(annualIncome / 12);
   }
 }

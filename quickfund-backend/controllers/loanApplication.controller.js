@@ -1,83 +1,60 @@
-// controllers/loanApplication.controller.js
-import LoanApplication from '../models/LoanApplication.js';
+import * as loanService from "../services/loan.service.js";
 
+// Create new loan application
 export const createLoanApplication = async (req, res) => {
   try {
-    const { data } = req.body;
-    const parsedData = JSON.parse(data);
+    const userId = req.user._id;
+    const frontendData = req.body;
+    const files = req.files;
 
-    const { personalInfo, amount, purpose, duration } = parsedData;
-
-    // Map uploaded files
-    const documents = {};
-    if (req.files) {
-      if (req.files['aadhaarCard']) documents.aadhaarCard = req.files['aadhaarCard'][0].filename;
-      if (req.files['panCard']) documents.panCard = req.files['panCard'][0].filename;
-      if (req.files['incomeProof']) documents.incomeProof = req.files['incomeProof'][0].filename;
-      if (req.files['salarySlip']) documents.salarySlip = req.files['salarySlip'][0].filename;
-      if (req.files['bankStatement']) documents.bankStatement = req.files['bankStatement'][0].filename;
-      if (req.files['educationDocuments']) documents.educationDocuments = req.files['educationDocuments'][0].filename;
-      if (req.files['otherIncomeProof']) documents.otherIncomeProof = req.files['otherIncomeProof'][0].filename;
-    }
-
-    const loanApp = new LoanApplication({
-      personalInfo: {
-        ...personalInfo,
-        dateOfBirth: new Date(personalInfo.dateOfBirth)
-      },
-      amount: Number(amount),
-      purpose,
-      duration: Number(duration),
-      documents,
-      status: 'submitted',
-    });
-
-    await loanApp.save();
-
-    res.status(201).json({ success: true, loanApplication: loanApp });
-  } catch (error) {
-    console.error('Error creating loan application:', error);
-    res.status(500).json({ success: false, message: error.message, stack: error.stack });
+    const loan = await loanService.createLoan(userId, frontendData, files);
+    res.status(201).json({ success: true, loan });
+  } catch (err) {
+    console.error("Error creating loan:", err);
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
+// Update loan application
+export const updateLoanApplication = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const loanId = req.params.loanId;
+    const frontendData = req.body;
+    const files = req.files;
+
+    const updatedLoan = await loanService.updateLoan(userId, loanId, frontendData, files);
+
+    if (!updatedLoan) return res.status(404).json({ success: false, message: "Loan not found" });
+    res.status(200).json({ success: true, loan: updatedLoan });
+  } catch (err) {
+    console.error("Error updating loan:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+
+// Get all loans of logged-in user
+export const getLoanApplications = async (req, res) => {
+  try {
+    const loans = await loanService.getLoansByUser(req.user._id);
+    res.status(200).json({ success: true, loans });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Get single loan
 export const getLoanApplicationById = async (req, res) => {
   try {
-    const id = req.params.id;
-    const loanApp = await LoanApplication.findById(id);
-    if (!loanApp) {
-      return res.status(404).json({ success: false, message: 'Application not found' });
-    }
-    res.json({ success: true, loanApplication: loanApp });
-  } catch (error) {
-    console.error('Error fetching loan application:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    const { loanId } = req.params;
+    const loan = await loanService.getLoanById(req.user._id, loanId);
+
+    if (!loan) return res.status(404).json({ success: false, message: "Loan not found" });
+    res.status(200).json({ success: true, loan });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
-export const getAllLoanApplications = async (req, res) => {
-  try {
-    const loanApps = await LoanApplication.find();
-    res.json({ success: true, loanApplications: loanApps });
-  } catch (error) {
-    console.error('Error fetching loan applications:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
-  }
-};
 
-export const deleteLoanApplication = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const deletedApp = await LoanApplication.findByIdAndDelete(id);
-
-    if (!deletedApp) {
-      return res.status(404).json({ success: false, message: 'Loan application not found' });
-    }
-
-    res.status(200).json({ success: true, message: 'Loan application deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting loan application:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
-  }
-};

@@ -42,7 +42,7 @@ export class PersonalDetailsComponent implements OnInit {
       phone: ['', [Validators.required, CustomValidators.indianPhoneValidator]],
       countryCode: ['+91', Validators.required],
       dateOfBirth: ['', [Validators.required, CustomValidators.ageValidator]],
-      aadhaarNumber: ['', [Validators.required, CustomValidators.aadhaarValidator]],
+      aadharNumber: ['', [Validators.required, CustomValidators.aadhaarValidator]],
       
       address: this.fb.group({
         street: ['', Validators.required],

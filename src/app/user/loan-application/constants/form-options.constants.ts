@@ -32,6 +32,7 @@ export const LOAN_PURPOSES = [
 ];
 
 export const LOAN_DURATIONS = [
+  {value: '6', label: '6 months'},
   { value: '12', label: '1 Year (12 months)' },
   { value: '24', label: '2 Years (24 months)' },
   { value: '36', label: '3 Years (36 months)' },

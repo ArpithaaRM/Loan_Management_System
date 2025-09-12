@@ -1,5 +1,35 @@
 // Updated interfaces for adminApprovalModels.ts
 
+export interface AddressDetails {
+  street: string;
+  city: string;
+  state: string;
+  pinCode: string;
+}
+
+export interface EmploymentDetails {
+  employer: string;
+  jobTitle: string;
+  annualIncome: number;
+  employmentType: string;
+  yearsEmployed: number;
+}
+
+export interface EducationDetails {
+  institution: string;
+  degree: string;
+  fieldOfStudy: string;
+  yearOfStudy: string;
+  expectedGraduation: string;
+  feeStructure: string;
+}
+
+export interface OtherOccupation {
+  occupationDescription: string;
+  sourceOfIncome: string;
+  monthlyIncome: number;
+}
+
 export interface User {
   id: string; // mapped from _id
   _id?: string;
@@ -17,6 +47,12 @@ export interface User {
     dob?: string;
     aadharNumber?: string;
     occupation: string;
+
+    // ✅ Newly added nested objects
+    addressDetails?: AddressDetails;
+    employment?: EmploymentDetails;
+    education?: EducationDetails;
+    otherOccupation?: OtherOccupation;
   };
 }
 
@@ -28,9 +64,9 @@ export interface Loan {
   purpose: string;
   duration: number;
   status: string; // 'Active', 'Closed', 'Pending', 'Rejected'
-  repayments?: Repayment[]; // Optional, as loans API includes this
-  totalRepaid?: number; // Optional, as loans API includes this
-  outstandingBalance?: number; // Optional, as loans API includes this
+  repayments?: Repayment[];
+  totalRepaid?: number;
+  outstandingBalance?: number;
 }
 
 export interface Repayment {
@@ -57,7 +93,7 @@ export interface LoanApplication {
   monthlyIncome: number;
   employmentStatus: string;
   occupation: string;
-  outstandingBalance?: number; // NEW: Add this for email functionality
+  outstandingBalance?: number;
 }
 
 export interface UserDetails {

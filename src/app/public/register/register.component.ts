@@ -30,18 +30,64 @@ export class RegisterComponent {
       confirmPassword: ['', Validators.required]
     });
   }
-  
+
   onSubmit(): void {
     if (this.registerForm.valid) {
       const { name, email, phone, password, confirmPassword } = this.registerForm.value;
-  
+
       if (password !== confirmPassword) {
         this.errorMessage = 'Passwords do not match';
         return;
       }
-  
-      const newUser: User = { name, email, phone, password, role: "user", details: { monthlyIncome: 0, employmentStatus: "", creditScore: 0, dateJoined: "", address: "", dob: "", aadharNumber: "", occupation: "" } };
-  
+
+      // ✅ Build user object with correct nested structure
+      const newUser: User = {
+        _id: '', // backend will generate this
+        name,
+        email,
+        phone,
+        password,
+        role: 'user',
+        details: {
+          firstName: '',
+          lastName: '',
+          dob: '',
+          aadharNumber: '',
+          countryCode: '+91',
+          occupation: '',
+          addressDetails: {
+            street: '',
+            city: '',
+            state: '',
+            pinCode: ''
+          },
+          employment: {
+            employer: '',
+            jobTitle: '',
+            annualIncome: 0,
+            employmentType: '',
+            yearsEmployed: 0
+          },
+          education: {
+            institution: '',
+            degree: '',
+            fieldOfStudy: '',
+            yearOfStudy: '',
+            expectedGraduation: '',
+            feeStructure: ''
+          },
+          otherOccupation: {
+            occupationDescription: '',
+            sourceOfIncome: '',
+            monthlyIncome: null
+          },
+          monthlyIncome: 0,
+          employmentStatus: '',
+          creditScore: 0,
+          dateJoined: new Date().toISOString()
+        }
+      };
+
       this.authService.registerUser(newUser).subscribe({
         next: () => {
           alert('Registration successful! Please login.');
@@ -59,9 +105,6 @@ export class RegisterComponent {
       this.registerForm.markAllAsTouched();
     }
   }
-  
-  
-
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
@@ -71,5 +114,3 @@ export class RegisterComponent {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 }
-
-

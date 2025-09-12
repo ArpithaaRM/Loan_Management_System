@@ -57,7 +57,7 @@ export class UserService {
     return this.http.get<any[]>(`${this.apiUrl}/api/repayments`);
   }
 
-  updateUser(id: number, data: any): Observable<any> {
+  updateUser(id: string, data: any): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/api/users/${id}`, data);
   }
 

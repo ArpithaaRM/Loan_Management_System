@@ -7,27 +7,29 @@ export const getUserDashboard = async (userId) => {
   const user = await User.findById(userId).select("-password");
 
   const loansWithRepayments = await Loan.aggregate([
-    { $match: { userId: user._id } },
+    { $match: { userId: user._id } }, // all loans of user
     {
       $lookup: {
         from: "repayments",
         localField: "_id",
         foreignField: "loanId",
-        as: "repayments"
-      }
+        as: "repayments",
+      },
     },
     {
       $addFields: {
         totalRepaid: { $sum: "$repayments.amount" },
-        outstandingBalance: { $subtract: ["$amount", { $sum: "$repayments.amount" }] }
-      }
-    }
+        outstandingBalance: { $subtract: ["$amount", { $sum: "$repayments.amount" }] },
+      },
+    },
   ]);
 
   const activeLoans = loansWithRepayments.filter(l => l.status === "Active");
-  const recentLoan = loansWithRepayments[loansWithRepayments.length - 1];
+
+  const outstandingBalance = activeLoans.reduce((sum, l) => sum + l.outstandingBalance, 0);
+
   const totalRepaid = loansWithRepayments.reduce((sum, l) => sum + l.totalRepaid, 0);
-  const outstandingBalance = loansWithRepayments.reduce((sum, l) => sum + l.outstandingBalance, 0);
+  const recentLoan = loansWithRepayments[loansWithRepayments.length - 1];
 
   return {
     user,
@@ -35,9 +37,10 @@ export const getUserDashboard = async (userId) => {
     activeLoans,
     recentLoan,
     totalRepaid,
-    outstandingBalance
+    outstandingBalance,
   };
 };
+
 
 export const getUserById = async (id) => {
   return await User.findById(id);

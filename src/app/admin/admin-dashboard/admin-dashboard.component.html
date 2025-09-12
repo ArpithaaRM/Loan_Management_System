@@ -54,7 +54,6 @@
           </div>
         </div>
 
-
         <div class="col-md-4">
           <div class="stat-card border-left-orange">
             <div
@@ -97,13 +96,14 @@
               <div>
                 <span
                   class="badge me-2"
-                  [ngClass]="
-                    recentLoan.status === 'Active'
-                      ? 'bg-success'
-                      : 'bg-secondary'
-                  "
+                  [ngClass]="{
+                    'bg-success': recentLoan.status === 'Active',
+                    'bg-warning text-dark': recentLoan.status === 'Pending',
+                    'bg-danger': recentLoan.status === 'Rejected',
+                    'bg-secondary': recentLoan.status === 'Closed'
+                  }"
                 >
-                  {{ recentLoan.status.toLowerCase() }}
+                  {{ recentLoan.status }}
                 </span>
               </div>
             </div>
