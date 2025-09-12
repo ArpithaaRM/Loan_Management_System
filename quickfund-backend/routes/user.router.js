@@ -1,9 +1,7 @@
 import express from "express";
 import { protect } from "../middleware/auth.middleware.js";
 import { getUserDashboard, getUser, updateUser,  updatePassword  } from "../controllers/user.controller.js";
-import { createRepayment, listByLoan, listMine, getLoanSummary} from "../controllers/repayment.controller.js";
-import { createLoanApplication, getLoanApplicationById, getLoanApplications, updateLoanApplication } from "../controllers/loanApplication.controller.js";
-import upload from "../middleware/upload.middleware.js";
+import { createRepayment, listMine, getLoanSummary} from "../controllers/repayment.controller.js";
 
 const router = express.Router();
 

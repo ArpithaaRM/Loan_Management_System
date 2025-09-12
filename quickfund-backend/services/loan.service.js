@@ -114,6 +114,6 @@ const calculateCreditScore = (details) => {
   if (details.occupation === "Salaried") score += 100;
   else if (details.occupation === "Business") score += 50;
 
-  // Cap credit score at 900
+
   return Math.min(score, 900);
 };
