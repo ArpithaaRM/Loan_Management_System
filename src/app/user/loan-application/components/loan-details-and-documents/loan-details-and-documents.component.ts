@@ -196,4 +196,9 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     const control = this.loanForm.get(fieldPath);
     return !!(control?.invalid && control?.touched);
   }
+
+  getInterestRate(): number {
+    const purpose = this.loanForm.get('purpose')?.value;
+    return this.interestRates[purpose] || 12;
+  }
 }

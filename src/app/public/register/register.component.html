@@ -67,7 +67,11 @@
           </button>
         </div>
         <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="text-danger mt-1 small">
-          Valid Password is required.
+          <small *ngIf="registerForm.controls['password'].errors?.['pattern']">
+            Password must be 8-16 characters long, and include at least one uppercase letter, 
+            one lowercase letter, one number, and one special character (&#64;$!%*?&).
+          </small>
+          
         </div>
       </div>
 
@@ -89,7 +93,7 @@
           </button>
         </div>
         <div *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid" class="text-danger mt-1 small">
-          Valid Confirm Password is required.
+          <small>Valid Confirm Password is required.</small>
         </div>
       </div>
   
@@ -99,7 +103,7 @@
         </button>
       </div>
   
-      <div class="text-center mt-3">
+      <div class="text-center mt-1">
         <span class="text-muted">Already have an account?</span>
         <button type="button" class="btn btn-link p-0" (click)="switchToLogin.emit()">Sign in</button>
       </div>

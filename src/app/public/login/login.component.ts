@@ -58,7 +58,5 @@ export class LoginComponent {
     this.showPassword = !this.showPassword;
   }
 
-  onForgotPassword(): void {
-    alert('Forgot password functionality would be implemented here');
-  }
+  
 }
