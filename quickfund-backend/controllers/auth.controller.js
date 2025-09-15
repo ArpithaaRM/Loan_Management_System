@@ -30,14 +30,9 @@ export const registerUser = asyncHandler(async (req, res) => {
     details: details || {}
   });
 
-  const token = signToken({ id: user._id, role: user.role });
 
   res.status(201).json({
-    _id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    token,
+    message: "User registered successfully. Please login!"
   });
 });
 
