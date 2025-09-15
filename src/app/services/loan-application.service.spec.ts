@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { LoanApplicationService } from './loan-application.service';
+import { LoanApplicationService } from '../user/loan-application/services/loan-application.service';
 
 describe('LoanApplicationService', () => {
   let service: LoanApplicationService;

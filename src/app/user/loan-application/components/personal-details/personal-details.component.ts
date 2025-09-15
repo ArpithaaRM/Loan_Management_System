@@ -1,8 +1,8 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LoanApplicationService } from '../../services/loan-application.service';
-import { CustomValidators } from '../../validators/form.validators';
-import { OCCUPATION_TYPES, EMPLOYMENT_TYPES, INDIAN_STATES } from '../../constants/form-options.constants';
+import { LoanApplicationService } from '../../../../services/loan-application.service';
+import { CustomValidators } from '../../../../validators/form.validators';
+import { OCCUPATION_TYPES, EMPLOYMENT_TYPES, INDIAN_STATES } from '../../../../constants/form-options.constants';
 import { CommonModule } from '@angular/common';
 import { AbstractControl } from '@angular/forms';
 

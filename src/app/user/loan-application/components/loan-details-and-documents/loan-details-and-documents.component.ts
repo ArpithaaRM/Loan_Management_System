@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LoanApplicationService } from '../../services/loan-application.service';
-import { LOAN_PURPOSES, LOAN_DURATIONS } from '../../constants/form-options.constants';
+import { LoanApplicationService } from '../../../../services/loan-application.service';
+import { LOAN_PURPOSES, LOAN_DURATIONS } from '../../../../constants/form-options.constants';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -77,12 +77,22 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
     });
   }
 
+  getInterestRate(): number {
+    const purpose = this.loanForm.get("purpose")?.value;
+    return this.interestRates[purpose] || 12; // default 12% if not found
+  }
+
   get calculatedEMI(): number {
-    const amount = this.loanForm.get('amount')?.value;
-    const duration = this.loanForm.get('duration')?.value;
+    const amount = this.loanForm.get("amount")?.value;
+    const duration = this.loanForm.get("duration")?.value;
+    const interestRate = this.getInterestRate();
     
     if (amount && duration) {
-      return this.loanApplicationService.calculateEMI(+amount, +duration);
+      return this.loanApplicationService.calculateEMI(
+        +amount,
+        +duration,
+        interestRate
+      );
     }
     return 0;
   }
@@ -195,10 +205,5 @@ export class LoanDetailsAndDocumentsComponent implements OnInit {
   isFieldInvalid(fieldPath: string): boolean {
     const control = this.loanForm.get(fieldPath);
     return !!(control?.invalid && control?.touched);
-  }
-
-  getInterestRate(): number {
-    const purpose = this.loanForm.get('purpose')?.value;
-    return this.interestRates[purpose] || 12;
   }
 }

@@ -1,10 +1,10 @@
 import { Component, OnInit, Output, EventEmitter } from "@angular/core";
-import { LoanApplicationService } from "../../services/loan-application.service";
-import { LoanApplication } from "../../interfaces/loan-application.interface";
+import { LoanApplicationService } from "../../../../services/loan-application.service";
+import { LoanApplication } from "../../../../interfaces/loan-application.interface";
 import {
   LOAN_PURPOSES,
   LOAN_DURATIONS,
-} from "../../constants/form-options.constants";
+} from "../../../../constants/form-options.constants";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 

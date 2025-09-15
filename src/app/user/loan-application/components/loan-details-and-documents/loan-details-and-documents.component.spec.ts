@@ -10,8 +10,8 @@ describe('LoanDetailsAndDocumentsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [LoanDetailsAndDocumentsComponent]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(LoanDetailsAndDocumentsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
